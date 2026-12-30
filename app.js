@@ -19,6 +19,8 @@ const context=()=>({state:Object.assign(states[bridge]??={d:null,view:null,zoom:
   units:{temperature:"celsius",system:"uk",hours:24},settings:{option:bridge+(crime&&wild?" · Crime + Wildlife":crime?" · Crime":wild?" · Wildlife":"")}});
 // The tide reply is worked out here, so it is there with no signal too.
 const tideFetch=async id=>{const body=tideReply(id,Date.now(),fresh(fix));return{ok:true,status:200,json:async()=>body}};
+let offLine=false;const netFetch=window.fetch.bind(window);
+window.fetch=(url,o)=>offLine?Promise.reject(new Error("later")):netFetch(url,{signal:AbortSignal.timeout?.(15000),...o});
 const save=()=>disk.set("states",Object.fromEntries(Object.entries(states).map(([k,s])=>[k,{...s,view:null}])));
 const canvasOf=n=>{if(!n||typeof n!=="object")return null;if(n.type==="Canvas")return n;for(const a of n.args??[]){const hit=Array.isArray(a)?a.map(canvasOf).find(Boolean):canvasOf(a);if(hit)return hit}return null};
 const elsewhere=url=>!apple&&url.startsWith("https://maps.apple.com")?"https://www.google.com/maps":!apple&&url.startsWith("https://weather.apple.com")?"https://www.bbc.co.uk/weather/2643743":url;
@@ -55,7 +57,12 @@ function say(){
 }
 async function load(){
   const mine=bridge,serial=++loading,ctx=context();ctx.state={...ctx.state};problem="";
-  try{await widget.load(ctx);if(serial!==loading||mine!==bridge)return;states[mine]={...ctx.state,view:states[mine]?.view??null,zoom:states[mine]?.zoom??null};save();
+  try{
+    // The tide needs no reply from anyone, so it shows first. Weather, notices and wildlife follow.
+    const first=context();first.state={...first.state};offLine=true;const ready=widget.load(first);offLine=false;await ready;
+    if(serial!==loading||mine!==bridge)return;
+    const s=states[mine],{t0,h,ext}=first.state.d;s.d=s.d?{...s.d,t0,h,ext}:first.state.d;draw();
+    await widget.load(ctx);if(serial!==loading||mine!==bridge)return;states[mine]={...ctx.state,view:states[mine]?.view??null,zoom:states[mine]?.zoom??null};save();
     if(!navigator.onLine)problem="No signal. Tides still work, weather may be old."}
   catch(e){console.error(e);problem="The tide could not be worked out. Close the app and open it again."}
   draw();say();
