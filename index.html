@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thames Tide</title>
+<meta name="description" content="High and low tide times and a live river map for four Thames bridges.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06080C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thames Tide">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ground:#06080C;--ink:#fff;--soft:#B5C3D2;--line:#27323F;--water:#5CE1FF;--panel:#101824}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;color:var(--ink);font:17px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(64px + env(safe-area-inset-bottom)) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+#river{position:relative;margin:auto 0}
+canvas{display:block}
+#taps>*{position:absolute;display:block;padding:0;border:0;background:none;border-radius:10px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--water);outline-offset:-3px}
+nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--ground);border-top:1px solid var(--line);
+padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left))}
+nav button{flex:1 1 0;max-width:150px;min-height:63px;padding:0 2px;border:0;background:none;color:var(--soft);font:600 13px/1.15 system-ui,sans-serif;position:relative;touch-action:manipulation}
+nav button[aria-pressed=true]{color:var(--ink)}
+nav button[aria-pressed=true]::before{content:"";position:absolute;inset:-1px 22% auto;height:3px;border-radius:0 0 3px 3px;background:var(--water)}
+#note{margin:0;padding:6px 18px 10px;color:var(--soft);font-size:14px;text-align:center;max-width:46ch}
+#add{width:calc(100% - 24px);max-width:460px;margin:8px 12px;padding:12px 6px 12px 16px;border-radius:14px;background:var(--panel);display:flex;gap:8px;align-items:center}
+#add p{margin:0;flex:1;font-size:15px}
+#add button,dialog button{min-height:44px;padding:0 14px;border:0;border-radius:11px;font:650 15px system-ui,sans-serif;background:var(--water);color:#04202B}
+#add button.quiet{background:none;color:var(--soft)}
+dialog{border:0;border-radius:20px 20px 0 0;margin:auto auto 0;width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--panel);color:var(--ink);padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}
+dialog h3{margin:22px 0 4px;font-size:17px}
+dialog p,dialog ol{margin:0 0 10px;color:var(--soft)}
+dialog ol{padding-left:22px}dialog li{margin:6px 0}dialog b{color:var(--ink)}
+dialog a{color:var(--water)}
+dialog label{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line)}
+dialog input{width:24px;height:24px;accent-color:var(--water)}
+dialog .done{width:100%;margin-top:18px}
+</style>
+</head>
+<body>
+<section id="add" hidden><p>Keep it on your phone like an app.</p><button id="how">Add it</button><button id="later" class="quiet">Not now</button></section>
+<main id="river"><canvas id="view" role="img"></canvas><div id="taps"></div></main>
+<p id="note" role="status">Working out the tide…</p>
+<nav id="places" aria-label="Bridge"></nav>
+
+<dialog id="more" aria-labelledby="mt">
+<h2 id="mt">Thames Tide</h2>
+<label>Show crime reports on the map<input type="checkbox" id="crime"></label>
+<label>Show wildlife on the map<input type="checkbox" id="wild"></label>
+<h3>Put it on your Home Screen</h3>
+<div id="ios"><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button, the square with an arrow. It may be behind the <b>…</b> button.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+<div id="android"><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top.</li><li>Choose <b>Add to Home screen</b>, then <b>Install</b>.</li></ol></div>
+<div id="desk"><p>On a phone, open this page in Safari or Chrome and add it from the Share button or the menu.</p></div>
+<h3>How good are the times?</h3>
+<p>They are estimates, worked out from Environment Agency river gauges. High water is usually within 15 minutes, and can be 30 minutes out. Low water and strong wind or rain can make it worse. Heights are above the usual lowest tide at that bridge.</p>
+<p><b>Do not use this for boating, or to decide whether the foreshore or a towpath is safe.</b> Use the <a id="official" target="_blank" rel="noopener" href="https://easytide.admiralty.co.uk/">official tide tables</a>.</p>
+<p>Made by <a href="https://github.com/DonQuilatte" target="_blank" rel="noopener">DonQ</a>. Nothing about you is collected. Your settings stay on this device.</p>
+<button class="done" id="done">Done</button>
+</dialog>
+<script src="tides.js"></script>
+<script src="app.js"></script>
+<script src="widget.js"></script>
+<script>start()</script>
+</body>
+</html>
