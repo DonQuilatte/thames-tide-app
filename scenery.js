@@ -124,11 +124,10 @@ function pickAnimal(c){
  return fit[Math.floor(Math.random()*fit.length)]
 }
 // One at a time, with 20 to 45 seconds between them. None in a replay, where the ear has its own bird.
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 function passing(ms,H,w){
- if(calm)return ''
- // And none during a flood notice, so that the river never looks calm and safe then.
- if(playback||window.bridgeDisplay.alert){guest=null;nextGuest=null;return ''}
+ if(still.matches){guest=null;return ''}
+ // And none during a flood notice or when flood information is missing, so that the river never looks calm and safe then.
+ if(playback||floodNow().state!=='none'){guest=null;nextGuest=null;return ''}
  const s=ms/1000,at=sun(Date.now())
  const c={H,day:at.day,night:!at.day,fly:!['storm','fog'].includes(w?.kind),month:new Date().getMonth()}
  nextGuest??=s+3

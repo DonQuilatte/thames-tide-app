@@ -51,6 +51,7 @@ function draw(){
     box.querySelectorAll('[aria-label="Nearby"]').forEach(e=>e.remove());
     box.prepend(b);
   }
+  trimNearby();
   if(focus>=0)box.children[Math.min(focus,box.children.length-1)]?.focus();
 }
 function fit(){
@@ -62,15 +63,16 @@ function say(){
   $id("note").textContent=problem||(f&&old<7?"Estimates, checked against today’s gauge.":"Estimated tides. No recent gauge check.");
 }
 async function load(){
-  const mine=bridge,serial=++loading,ctx=context();ctx.state={...ctx.state};problem="";
+  const mine=bridge,serial=++loading,ctx=context();asking=!answered.has(mine);showFlood();ctx.state={...ctx.state};problem="";
   try{
     // The tide needs no reply from anyone, so it shows first. Weather, notices and wildlife follow.
     const first=context();first.state={...first.state};offLine=true;const ready=widget.load(first);offLine=false;await ready;
     if(serial!==loading||mine!==bridge)return;
-    const s=states[mine],{t0,h,ext}=first.state.d;s.d=s.d?{...s.d,t0,h,ext}:first.state.d;draw();
+    const s=states[mine],{t0,h,ext}=first.state.d;s.d=s.d?{...s.d,t0,h,ext}:{...first.state.d,ft:null};draw();
     await widget.load(ctx);if(serial!==loading||mine!==bridge)return;states[mine]={...ctx.state,view:states[mine]?.view??null,zoom:states[mine]?.zoom??null};save();
     if(!navigator.onLine)problem="No signal. Tides still work, weather may be old."}
   catch(e){console.error(e);problem="The tide could not be worked out. Close the app and open it again."}
+  if(serial===loading){asking=false;answered.add(mine)}
   draw();say();
 }
 async function readGauge(){
@@ -112,6 +114,6 @@ function start(){const target=Number(new URLSearchParams(location.search).get("p
   document.addEventListener("visibilitychange",refresh);setInterval(refresh,30*6e4);
   setInterval(()=>{if(document.visibilityState==="visible"){draw();say()}},6e4);
   // The water moves only while the app is in view.
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.visibilityState==="visible"&&art&&!playback){VIEW.phase=(VIEW.phase+.03)%1;paint()}},100);
+  setInterval(()=>{if(!still.matches&&document.visibilityState==="visible"&&art&&!playback){VIEW.phase=(VIEW.phase+.03)%1;paint()}},100);
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

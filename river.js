@@ -46,7 +46,6 @@ function eligible(k){return summit(k)&&sun(data[k][0]).day}
 function light(ms,r){
 const {up,down,m,zero}=sun(ms),edge=Math.min(m-up,down-m),z=clamp((edge+48)/95),warm=Math.exp(-((edge/45)**2)),h=376-86*r
 const top=blend([18,28,53],[249,248,239],z),middle=blend([48,66,97],[203,227,237],z),base=blend([125,147,170],[255,249,227],z)
-const ink=z<.36?"#ffffff":"#080808",muted=ink
 let sky=`<defs><linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".62" stop-color="${middle}"/><stop offset="1" stop-color="${base}"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#c37886" stop-opacity="0"/><stop offset=".66" stop-color="#ef997c"/><stop offset="1" stop-color="#ffce86"/></linearGradient></defs><rect width="400" height="${h+6}" fill="url(#air)"/><rect width="400" height="${h+6}" opacity="${warm}" fill="url(#gold)"/>`
 let p=(m-up)/(down-up),night=((m-down+1440)%1440)/(1440-down+up)
 if(edge<0){
@@ -55,7 +54,7 @@ for(let k=0;k<27;k++)sky+='<circle cx="'+(14+(k*103)%372)+'" cy="'+(181+(k*71)%9
 sky+='</g>'}
 const lunarInfo=lunar(ms,h,z);sky+=lunarInfo.mark
 if(edge>-30)sky+=`<g transform="translate(${50+300*p-47*Math.sin(Math.PI*p)} ${h-(h-214)*Math.sin(Math.PI*p)})"><circle r="29" fill="#ffda81" opacity=".26"/><circle r="19" fill="#ffb448"/><circle r="16" fill="#ffe39b"/></g>`
-return {sky,ink,muted,lunarInfo,times:'Sunrise '+clock.format(zero+Math.round(up)*60000)+'     /     Sunset '+clock.format(zero+Math.round(down)*60000)}
+return {sky,lunarInfo,times:'Sunrise '+clock.format(zero+Math.round(up)*60000)+'     /     Sunset '+clock.format(zero+Math.round(down)*60000)}
 }
 function twitch(t,period,delay){
 let d=(t+delay)%period

@@ -12,7 +12,7 @@ option{background:#151514;color:white}
 .mast select:hover,.spread button:hover,main nav button:hover,.mast select:focus{border-color:var(--water)}
 main nav{padding:6px 5%;gap:8px}main nav button{padding:0 8px;white-space:nowrap}
 #play,dialog .done,#how{background:#ffbc69;color:#080808;border-color:transparent}
-main footer{padding:12px 5% 30px;color:#c7c6c1}#status,#note{font-size:12px;color:#c7c6c1}
+main footer{padding:12px 5% 30px;color:#c7c6c1}#status,#note{font-size:13px;color:#c7c6c1}
 #note{padding:8px 20px 26px}
 #places{display:none}
 #river{margin:0 auto}#bridgeArt{display:block;width:100%;height:auto}
@@ -21,23 +21,21 @@ main footer{padding:12px 5% 30px;color:#c7c6c1}#status,#note{font-size:12px;colo
 #actions{display:flex;gap:7px;padding:5px 5% 9px}
 #actions button{flex:auto;padding:0 5px;font-size:13px}
 #actions button:first-child{color:#ffbc69;border-color:#977342}
-#notice{display:block;padding:10px 18px;background:#ffbd69;color:#080808;text-decoration:underline;font-weight:650}
-#notice[hidden],.detail #bridgeHero,.detail #actions{display:none}
-#astro{font-size:12px;color:#ded6c7;text-align:center;padding:8px 0 6px;line-height:1.65}
+.detail #bridgeHero,.detail #actions{display:none}
+#astro{font-size:13px;color:#ded6c7;text-align:center;padding:8px 0 6px;line-height:1.65}
 #astro em{color:#ffbc69;font:italic 17px Georgia}
 dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia}dialog h3{font-size:21px}
 #add{border-radius:0;box-sizing:border-box;margin:0 auto}#add button{padding:0 12px}
 @media(min-width:760px){body{background:radial-gradient(ellipse at top,#273646,#111518 70%);padding:22px 0 56px}.mast,body>main,.spread,#note{background:#080808}.mast{border-radius:22px 22px 0 0}.spread+#note,body>main{border-radius:0 0 22px 22px;overflow:hidden}.map .mast,.map .spread,.map #note,.map #add{width:min(94vw,920px)}.spread{display:grid;grid-template-columns:1fr 1fr;align-items:center}.detail .spread{display:block}.detail .mast,.detail #note,.detail .spread,.detail #add{width:460px}.map .mast{border-bottom:1px solid #373633}.map #note{padding-top:15px}.spread:not(.detail .spread)>div:nth-child(2){border-left:1px solid #36332d}}
 #bridgeHero button.openTides{background:none;border:0;border-radius:0;min-height:0;padding:0}
-#notice{max-width:870px;margin:auto}#astro{background:#080808;max-width:460px;margin:auto}
+#astro{background:#080808;max-width:460px;margin:auto}
 @media(min-width:760px){.map #astro{width:min(94vw,920px);max-width:none;border-top:1px solid #373633;padding-block:16px}.map.detail #astro{display:none}.map #add{max-width:460px}}
 #actions #runDay{background:#ffbc69;border-color:#ffbc69;color:#080808;font-weight:620}
 #actions #returnNow{flex:1}
-#actions button{font-size:clamp(12px,3.4vw,14px);padding:0 6px}
 .replaying #chartClip,.replaying #actions :is(#times,#near,#options),.replaying .openTides,.replaying #note,.replaying #add{display:none}
 #dayPane{min-width:0}
 .dayHead{display:flex;justify-content:space-between;padding:10px 6% 0;align-items:center}
-.dayHead span{font:10px Menlo,monospace;letter-spacing:1px;color:#ffbc69}
+.dayHead span{font:500 .6875rem/.875rem system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#ffbc69}
 #dayTime{font:16px Georgia,serif}
 #lineBox{position:relative}
 #playCurve,#playMap{width:100%;display:block}
@@ -58,7 +56,7 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 #birdRecords a{color:#ffbc69;display:block;padding:6px 0}
 #birdRecords p a{display:inline}
 #actions #june{color:#ffcd91;border-color:#8a6949}
-@media(max-width:460px){#actions:has(#june:not([hidden])){padding-inline:2%;gap:4px}#actions:has(#june:not([hidden])) button{font-size:12px;padding-inline:4px}}
+@media(max-width:460px){#actions:has(#june:not([hidden])){padding-inline:2%;gap:4px}#actions:has(#june:not([hidden])) button{font-size:13px;padding-inline:4px}}
 @media(max-width:355px){#actions{flex-wrap:wrap}}
 
 .mast{padding-block:13px}
@@ -71,7 +69,7 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 #turns button span{margin-bottom:4px}
 #astro{line-height:1.85;padding-block:13px}
 #birdRecords{font-size:13px;padding-top:15px}
-@media(max-width:380px){#actions{gap:4px;padding-inline:2%}#actions button{font-size:12px;padding-inline:4px}}
+@media(max-width:380px){#actions{gap:4px;padding-inline:2%}#actions button{font-size:13px;padding-inline:4px}}
 
 /* The buttons look 34 high and take a touch 44 high. */
 #actions{gap:6px;padding:4px 5% 8px;align-items:center;justify-content:center}
@@ -84,7 +82,51 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 #actions button:hover{background-color:#2d2b27}#actions #runDay:hover{background-color:#ffcb8a}
 .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ic .solid{fill:currentColor;stroke:none}
 .lit{opacity:var(--lit)}
-@media(max-width:400px){#actions,#actions:has(#june:not([hidden])){gap:4px;padding-inline:2%}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:8px;font-size:12px;gap:4px}.ic{width:15px;height:15px}}
+@media(max-width:400px){#actions,#actions:has(#june:not([hidden])){gap:4px;padding-inline:2%}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:8px;font-size:13px;gap:4px}.ic{width:15px;height:15px}}
 @media(max-width:355px){#actions{flex-wrap:nowrap}}
 @media(max-width:380px){body:not(.replaying) #june span{display:none}}
 @media(max-width:345px){#actions,#actions:has(#june:not([hidden])){gap:3px}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:6px}}
+
+/* Flood notices, before everything else. What is not known has an outline, so that it does not look like a notice or like all clear. */
+#notice{width:min(100%,460px);margin:0 auto;box-sizing:border-box;padding:0 14px 12px}
+.floodLine{margin:0;padding:0 4px;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}.floodLine a{color:#ffbc69;display:inline-block;padding:13px 0;margin:-13px 0}
+.flood{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:16px;text-decoration:none;font-size:.8125rem;line-height:1.1875rem;background:#ffc247;color:#080808}
+.flood svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flood>span{min-width:0;overflow-wrap:break-word}.flood b,.flood span span,.flood u{display:block}.flood b{font-size:.9375rem;line-height:1.375rem;font-weight:650}
+.flood.warning,.flood.severe{background:#c21c12;color:#fff}
+.flood.unknown{background:#1d1c1a;color:var(--ink);box-shadow:inset 0 0 0 1px #c7c6c1}.flood.unknown u{color:#ffbc69}
+/* The words on the sky keep their size on every phone. */
+#bridgeHero{border-radius:24px;overflow:hidden;container-type:inline-size}
+#words{position:absolute;inset:0 0 auto;padding:22px 24px 6px;box-sizing:border-box;font-size:.8125rem;line-height:1.0625rem;color:var(--ink);pointer-events:none;font-variant-numeric:lining-nums}
+#words span{display:block;min-width:0;overflow-wrap:break-word}
+#words hr{border:0;border-top:1px solid currentColor;opacity:.35;margin:8px 0 10px}
+#words .pair{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}#words .pair span:last-child{margin-left:auto;text-align:right}
+#words .cap{font-size:.6875rem;line-height:.875rem;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+#words .reading{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;align-items:start;padding-top:4px}
+#words .height{font:2.6875rem/2.875rem Georgia,serif;letter-spacing:-1px;white-space:nowrap}#words .trend{font:1.1875rem/1.5rem Georgia,serif;text-align:right;align-self:end}/* The ear comes up between the two columns at high water. */
+#words .end{text-align:right;justify-self:end;max-width:calc(39.5cqw - 24px)}.apart #words .end{max-width:none;justify-self:start}
+.apart #words{position:static;padding-bottom:14px}.apart #words .reading{grid-template-columns:1fr}.apart #words :is(.trend,.end),.apart #words .pair span:last-child{text-align:left;margin-left:0}
+#guest{position:absolute;inset:auto 0 14px;margin:0;text-align:center;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:#ffbc69}
+/* The tides of a replay are tiles. */
+#turns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(4.25rem,100%),1fr));gap:9px;margin:6px 5% 15px}
+#turns button,#turns button:first-child{border:0;border-radius:12px;background:var(--panel);min-height:56px;padding:6px 2px;font:.9375rem/1.25rem Georgia,serif}
+#turns button span{margin:0;font:.8125rem/1.1875rem system-ui,sans-serif;color:var(--soft)}
+#actions #options{min-width:44px}
+@media(max-width:400px){#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{font-size:13px}}
+.mapBar small{font-size:.8125rem!important}
+/* Nearby */
+#nearby{padding:6px 18px 10px}#nearby h2{margin:20px 0 0;font:600 .9375rem/1.375rem system-ui,sans-serif}#nearby h2 a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-11px 0}#nearby h2 .ic{width:14px;height:14px;color:#ffbc69}
+#nearby p{margin:2px 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
+#nearby dl{margin:4px 0 0}#nearby dl div,#nearby .donkey{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:32px;border-bottom:1px solid var(--line)}#nearby dl .three{grid-template-columns:1fr 3rem 4.2rem}
+#nearby dd{margin:0;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+#nearby .donkey{appearance:none;border-radius:0;width:100%;min-height:44px;padding:0;border-width:0 0 1px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}#nearby .donkey span:last-child{color:#ffbc69}
+/* Settings */
+dialog label{gap:12px;padding:6px 0}dialog label span{flex:1}dialog label small{display:block;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
+dialog summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-block:1px solid var(--line);list-style:none}dialog summary::-webkit-details-marker{display:none}
+dialog summary:after{content:'';width:8px;height:8px;margin:0 6px;border-right:1.6px solid #ffbc69;border-bottom:1.6px solid #ffbc69;transform:rotate(-45deg)}details[open] summary:after{transform:rotate(45deg)}details p{padding-top:10px}
+:focus-visible{outline:3px solid #ffbc69;outline-offset:2px}
+@media(min-width:760px){.map #notice{width:min(94vw,920px);background:#080808}.detail #notice{width:460px}}
+#actions button,#actions #june{min-width:44px}
+@media(max-width:410px){body:not(.replaying) #june span{display:none}}
+@media(max-width:365px){body:not(.replaying) :is(#runDay,#times,#near) .ic{display:none}}
+@media(max-width:345px){#turns{grid-template-columns:1fr 1fr}.mast{gap:4px;padding-inline:14px}.mast select{max-width:54vw;padding:0 26px 0 12px}}

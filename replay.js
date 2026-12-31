@@ -15,22 +15,22 @@ function beginDay(isJune=false){
  const path=samples.map((t,i)=>(i?'L':'M')+x(t)+' '+y(t)).join('')
  // Without a high tide in daylight, one bird comes at the highest water in daylight. Never in the dark.
  let extra=null
- if(!turns.some(e=>e.k>0&&sun(e.t).day))for(let t=start;t<=end;t+=300000)if(sun(t).day&&!turns.some(e=>e.t===t)&&(extra===null||curve.level(t)>curve.level(extra)))extra=t
- playback={isJune,start,end,time:start,ctx,turns,extra,x,y,running:true,animation:0,last:performance.now(),hold:null}
+ if(floodNow().state==='none'&&!turns.some(e=>e.k>0&&sun(e.t).day))for(let t=start;t<=end;t+=300000)if(sun(t).day&&!turns.some(e=>e.t===t)&&(extra===null||curve.level(t)>curve.level(extra)))extra=t
+ playback={isJune,start,end,time:start,ctx,turns,extra,x,y,running:!still.matches,animation:0,last:performance.now(),hold:null}
  shake=visit=-1
  document.body.classList.add('replaying')
  $id('juneNote').hidden=!isJune
  $id('june').hidden=bridge!=='Hammersmith Bridge'||isJune
- document.querySelector('.dayHead span').textContent=isJune?'20 JUN 2026 / BST':'24 HOURS / PREDICTED'
+ document.querySelector('.dayHead span').textContent=isJune?'20 Jun 2026 · BST':'Last 24 hours · predicted'
  $id('dayPane').hidden=$id('returnNow').hidden=$id('birdLine').hidden=false
- $id('playCurve').innerHTML='<path d="M24 16H376M24 47H376M24 78H376" stroke="#444" stroke-dasharray="2 5"/><path d="'+path+'" fill="none" stroke="#fff9ed" stroke-width="2"/><path id="pointer" stroke="#aaa"/><circle id="marker" fill="#ffbc69" stroke="#080808" stroke-width="2" r="6"/>'+[0,6,12,18,24].map(i=>'<text x="'+x(start+i*hour)+'" y="101" font-family="system-ui" font-size="11" fill="#ccc" text-anchor="'+(!i?'start':i===24?'end':'middle')+'">'+clock.format(start+i*hour)+'</text>').join('')
+ $id('playCurve').innerHTML='<path d="M24 16H376M24 47H376M24 78H376" stroke="#444" stroke-dasharray="2 5"/><path d="'+path+'" fill="none" stroke="#fff9ed" stroke-width="2"/><path id="pointer" stroke="#aaa"/><circle id="marker" fill="#ffbc69" stroke="#080808" stroke-width="2" r="6"/>'+[0,6,12,18,24].map(i=>'<text x="'+x(start+i*hour)+'" y="101" font-family="system-ui" font-size="'+Math.max(11,4400/($id('playCurve').clientWidth||400)).toFixed(1)+'" fill="#ccc" text-anchor="'+(!i?'start':i===24?'end':'middle')+'">'+clock.format(start+i*hour)+'</text>').join('')
  $id('turns').replaceChildren(...turns.map(e=>{
  const b=document.createElement('button')
- b.innerHTML='<span>'+(e.k>0?'High':'Low')+' '+(e.h/100).toFixed(1)+' m</span>'+clock.format(e.t)
+ b.innerHTML='<span>'+(e.k>0?'High':'Low')+'</span>'+clock.format(e.t)+'<span>'+(e.h/100).toFixed(1)+' m</span>'
  b.onclick=()=>{seekDay(e.t);if(isJune&&e.k>0){startTurn(e);playback.running=true;playback.last=performance.now();showDay()}}
  return b
  }))
- window.scrollTo(0,0)
+ window.scrollTo(0,0);showFlood()
  const first=turns.find(e=>e.t===start)
  if(first)startTurn(first);else if(extra===start)startTurn({t:start,k:1})
  showDay()
@@ -47,7 +47,7 @@ function showDay(){
  $id('scrub').value=(t-p.start)/60000
  $id('scrub').setAttribute('aria-valuetext',timeLabel.format(t)+' '+m.height)
  document.body.classList.toggle('playing',p.running)
- $id('runDay').lastChild.textContent=p.running?'Pause':t===p.end?(p.isJune?'Replay summer':'Replay 24h'):'Resume'
+ $id('runDay').lastChild.textContent=p.running?'Pause':t===p.start&&!p.animation?'Play':t===p.end?(p.isJune?'Replay summer':'Replay 24h'):'Resume'
  $id('pointer').setAttribute('d','M'+p.x(t)+' 8V84')
  $id('marker').setAttribute('cx',p.x(t));$id('marker').setAttribute('cy',p.y(t))
  Array.from($id('turns').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
@@ -67,7 +67,8 @@ function endDay(){
  fit();say()
 }
 function startTurn(e){
- const p=playback,bird=e.k>0&&sun(e.t).day
+ // No bird during a flood notice, nor when flood information is missing.
+ const p=playback,bird=e.k>0&&sun(e.t).day&&floodNow().state==='none'
  p.hold={age:0,bird,low:e.k<0,duration:bird?9.5:e.k<0?2.3:.85}
  if(bird){
    if(p.isJune){species=p.turns.filter(t=>t.k>0).indexOf(e);variation=0}
@@ -105,6 +106,8 @@ $id('runDay').onclick=()=>{
 $id('returnNow').onclick=endDay
 $id('scrub').oninput=e=>seekDay(playback.start+Number(e.target.value)*60000)
 setInterval(()=>stepDay(performance.now()),40)
+// Reduce Motion stops a replay that is playing. Turning it off does not start it again.
+still.addEventListener('change',()=>{if(still.matches&&playback?.running){playback.running=false;showDay()}if(!playback)draw()})
 function openDayLink(){
  const request=new URLSearchParams(location.search).get('replay')
  if(request==='24h'||request==='summer')beginDay(request==='summer')
@@ -144,7 +147,7 @@ function drawAtlas(){
  widget.drawMap(c,{...m,expanded:true,credit:true,zoom:magnification,focus:centrePoint},{x:0,y:0,w:w/scale,h:h/scale})
  c.restore()
  $id('riverName').textContent=bridge
- $id('riverTime').textContent=(playback?'Replay':'Now')+' / '+timeLabel.format(playback?.time??Date.now())+' / '+m.height
+ $id('riverTime').textContent=(playback?'Replay':'Now')+' · '+timeLabel.format(playback?.time??Date.now())+' · '+m.height
  $id('mapMore').disabled=magnification>=4
  $id('mapLess').disabled=magnification<=1
  $id('mapAlong').hidden=magnification===1
