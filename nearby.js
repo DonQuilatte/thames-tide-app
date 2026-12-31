@@ -1,10 +1,12 @@
 // Nearby: the map is drawn, and the lists under it are rows of the page, each as wide as the page.
 const OFFENCES={'violent-crime':'Violence and sexual offences','criminal-damage-arson':'Criminal damage and arson','possession-of-weapons':'Possession of weapons','public-order':'Public order','theft-from-the-person':'Theft from the person','vehicle-crime':'Vehicle crime','bicycle-theft':'Bicycle theft','other-theft':'Other theft','other-crime':'Other crime'}
 const offence=k=>OFFENCES[k]??k.replace(/-/g,' ').replace(/^./,s=>s.toUpperCase()),sumOf=kinds=>Object.values(kinds??{}).reduce((a,b)=>a+b,0)
-// The change since the month before, as a share of it. Nothing to divide by the first time a kind appears.
-const shiftOf=(n,was)=>was?(n===was?'0%':(n>was?'▲ ':'▼ ')+(Math.round(Math.abs(n-was)/was*100)||'<1')+'%'):n?'new':'0%'
+// The change since the month before, as a share of it. From fewer than 20 reports a share says little and looks large, so there is none.
+const shiftOf=(n,was)=>was>=20?(n===was?'0%':(n>was?'▲ ':'▼ ')+(Math.round(Math.abs(n-was)/was*100)||'<1')+'%'):''
 const monthOf=m=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
 const PLACE_AT={'Hammersmith Bridge':[51.4882,-.2305],'Kew Bridge':[51.487,-.2875],'Chelsea Bridge':[51.4848,-.15],'London Bridge':[51.5079,-.0877]}
+// Reports are counted in a square with the bridge in the middle. Its side in km, from the request in widget.js.
+const CRIME_KM={'Hammersmith Bridge':1.3,'Kew Bridge':.9,'Chelsea Bridge':1.2,'London Bridge':1.3}
 const nearMap=()=>46+(crime?250:330)
 function trimNearby(){
  const near=window.bridgeDisplay.detail==='near',river=$id('river')
@@ -21,18 +23,18 @@ function showNearby(){
  if(box.hidden)return
  const s=states[bridge]?.d,p=s?.police,spot=PLACE_AT[bridge],since=new Date(Date.now()-14*864e5).toISOString().slice(0,10)
  const wild='https://www.inaturalist.org/observations?lat='+spot[0]+'&lng='+spot[1]+'&radius=1.5&quality_grade=research&iconic_taxa=Aves,Mammalia&d1='+since
- const parts=[['Wildlife sightings',m.seal,wild,m.wild.length?m.wild.map(w=>[w.name,w.when]):[['No recent sightings','']]],
+ const parts=[['Wildlife sightings',m.seal,wild,m.wild.length?m.wild.map(w=>[w.name,w.when]):[[s?.n?'No recent sightings':asking?'Checking…':'Not available now','']]],
   ['Conditions','','https://open-meteo.com/',[['Weather',m.air],['Wind',m.wind],['Gusts',m.gust]].filter(r=>r[1])]]
  if(!parts[1][3].length)parts[1][3]=[['No weather yet','']]
  if(crime){
   let rows=[[asking?'Checking…':'Not available now','']],note=''
   if(p?.kinds){
-   const was=p.before?.kinds,all=Object.entries(p.kinds).sort((a,b)=>b[1]-a[1]),line=(name,n,old)=>[name,String(n),was?shiftOf(n,old):'']
+   const was=p.before?.kinds,all=Object.entries(p.kinds).sort((a,b)=>b[1]-a[1]),line=(name,n,old)=>[name,n+(was?', was '+old:''),was?shiftOf(n,old):'']
    for(const k of Object.keys(was??{}))if(!(k in p.kinds))all.push([k,0])
    rows=[line('All reports',sumOf(p.kinds),sumOf(was)),...all.map(([k,n])=>line(offence(k),n,was?.[k]??0))]
-   note=monthOf(p.month)+(was?', change from '+monthOf(p.before.month):'')
+   note='In a '+CRIME_KM[bridge]+' km square around the bridge. '+monthOf(p.month)+(was?' (was: '+monthOf(p.before.month)+')':'')
   }
-  parts.push(['Crime reports',note,'https://data.police.uk/about/',rows,'Places are approximate. Anti-social behaviour is not counted.'])
+  parts.push(['Crime reports',note,'https://data.police.uk/about/',rows,'Percentages are shown only where the month before had 20 reports or more. Places are approximate. Anti-social behaviour is not counted.'])
  }
  const key=JSON.stringify(parts)
  if(key===toldNear)return

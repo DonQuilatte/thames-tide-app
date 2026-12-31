@@ -9,7 +9,7 @@ function syncScene(){
  scale=$id('chartClip').clientWidth/342
  $id('river').style.marginTop=detail?'0':(-94*scale)+'px'
  if(previousView!==detail){window.scrollTo(0,0);previousView=detail}
- showFlood();showNearby()
+ showFlood();showNearby();showEvents();showWeek()
  $id('astro').hidden=!!detail
  if(!detail&&!playback)illustrate(performance.now())
 }
@@ -36,10 +36,10 @@ function illustrate(ms){
  const {sky,lunarInfo,times}=light(now,r)
  const trend=playback?.turnLabel||m.way.split(' ')[0],flowText=!m.current?'Unavailable':m.current.bars<=1?'Slack water':['','','Gentle','Moderate','Strong'][m.current.bars]+(m.current.out?' seaward':' upstream')
  const H=.9*(376-86*r),air=weatherAt(now),edge=(({m,up,down})=>Math.min(m-up,down-m))(sun(now)),z=clamp((edge+48)/95)
- const weather=[weatherWord(air?.code),m.sky?.[2],m.wind].filter(Boolean).join(' · ')
+ const weather=[weatherWord(air?.code),m.sky?.[2]?.replace('°',' °C'),m.wind].filter(Boolean).join(' · ')
  if(!playback||playback.running&&!playback.hold)flow+=Math.min(.1,(ms-lastFrame)/1000)*(trend==='Falling'?-23:23)
  const caption=playback?.isJune&&visit>=2.36&&visit<(species?8.02:8.22)
- const bottom=write([bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer · predicted':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
+ const bottom=write([m.place??bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer · predicted':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
  $id('guest').style.opacity=caption?clamp((visit-2.36)*4):0
  if(caption){$id('guest').firstChild.textContent=kinds[species];$id('guest').lastChild.textContent=species?'Seen nearby on 17 August 2026':wagtailDate()}
  // Large text goes above the drawing, on the ground colour.

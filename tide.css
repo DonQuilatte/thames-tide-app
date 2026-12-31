@@ -117,9 +117,18 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 /* Nearby */
 #nearby{padding:6px 18px 10px}#nearby h2{margin:20px 0 0;font:600 .9375rem/1.375rem system-ui,sans-serif}#nearby h2 a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-11px 0}#nearby h2 .ic{width:14px;height:14px;color:#ffbc69}
 #nearby p{margin:2px 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
-#nearby dl{margin:4px 0 0}#nearby dl div,#nearby .donkey{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:32px;border-bottom:1px solid var(--line)}#nearby dl .three{grid-template-columns:1fr 3rem 4.2rem}
+#nearby dl{margin:4px 0 0}#nearby dl div,#nearby .donkey{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:32px;border-bottom:1px solid var(--line)}#nearby dl .three{grid-template-columns:1fr auto 3.4rem}
 #nearby dd{margin:0;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
 #nearby .donkey{appearance:none;border-radius:0;width:100%;min-height:44px;padding:0;border-width:0 0 1px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}#nearby .donkey span:last-child{color:#ffbc69}
+/* River events and the next seven days */
+#events,#week{padding:6px 18px 14px}:is(#events,#week) h2{margin:22px 0 0;font:700 1.1875rem/1.5rem system-ui,sans-serif}:is(#events,#week) h3{margin:16px 0 2px;font:600 .9375rem/1.375rem system-ui,sans-serif}#events h3{color:var(--soft)}
+:is(#events,#week) p{margin:6px 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}#events a{color:#ffbc69}#events>button{min-height:44px;margin:12px 0 4px;background:#3a2a17;color:#ffbc69;border:0;border-radius:22px;padding:0 18px;font:500 .9375rem system-ui,sans-serif}
+#events details{border-bottom:1px solid var(--line)}#events summary{min-height:44px;padding:9px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}#events summary::-webkit-details-marker{display:none}
+#events summary:after{content:'';width:8px;height:8px;margin:0 4px;flex:none;border-right:1.6px solid var(--soft);border-bottom:1.6px solid var(--soft);transform:rotate(-45deg)}#events details[open] summary:after{transform:rotate(45deg)}
+#events summary :is(b,.when,small){display:block}#events b{font:600 1rem/1.375rem system-ui,sans-serif}#events .when{color:#ff9ecf;font-size:.9375rem;line-height:1.3125rem}#events small{color:var(--soft);font-size:.8125rem}
+#events dl{margin:0}#events dl div{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:5px 0;font-size:.9375rem}#events dd{margin:0;text-align:right;color:var(--soft)}#events details>a{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem}
+#week h3{margin-top:18px}#week h3+p{margin:0}#week ul{list-style:none;margin:0;padding:4px 0 12px;border-bottom:1px solid var(--line)}#week li{margin:0;display:grid;grid-template-columns:3.2rem 1fr auto;gap:0 8px;padding:6px 0;color:var(--ink);font-size:1rem;line-height:1.375rem;font-variant-numeric:tabular-nums}
+#week li b{grid-column:1/-1;font-size:.8125rem}#week .best{font-weight:700}#week .dark{color:var(--soft)}#week svg{width:13px;height:13px;fill:currentColor;vertical-align:-1px}
 /* Settings */
 dialog label{gap:12px;padding:6px 0}dialog label span{flex:1}dialog label small{display:block;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
 dialog summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-block:1px solid var(--line);list-style:none}dialog summary::-webkit-details-marker{display:none}

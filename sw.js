@@ -1,5 +1,5 @@
 // Keeps the app's own files on the phone, so it opens with no signal. Data requests are left alone.
-const CACHE="thames-tide-7",FILES=["./","index.html","tide.css?v=7","app.js?v=7","tides.js?v=7","widget.js?v=7","river.js?v=7","flood.js?v=7","words.js?v=7","nearby.js?v=7","scenery.js?v=7","illustration.js?v=7","replay.js?v=7","don.png","manifest.webmanifest","icon-180.png","icon-192.png"];
+const CACHE="thames-tide-8",FILES=["./","index.html","tide.css?v=8","app.js?v=8","tides.js?v=8","widget.js?v=8","river.js?v=8","flood.js?v=8","words.js?v=8","nearby.js?v=8","coming.js?v=8","scenery.js?v=8","illustration.js?v=8","replay.js?v=8","don.png","manifest.webmanifest","icon-180.png","icon-192.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
