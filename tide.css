@@ -39,6 +39,7 @@ option{background:#151514;color:#fff}
 @media(max-width:350px){#actions{gap:5px}#actions .ic{width:15px;height:15px}#actions button{padding:0 5px;gap:4px}}
 #astro{font-size:13px;color:#fff9ebdb;text-align:center;padding:6px 0;line-height:1.75;font-variant-numeric:tabular-nums}#astro em{color:var(--amber);font:italic 16px Georgia,serif}
 #note{margin-block:16px 0;color:var(--soft);font-size:13px;text-align:center}
+#wxCredit{margin:0;text-align:center;font-size:13px}#wxCredit a{display:inline-block;padding:10px 12px;color:var(--soft);text-decoration:none}
 /* Keep it on the phone */
 #add{padding:10px 6px 10px 16px;margin-bottom:12px;border-radius:16px;background:var(--panel);display:flex;gap:4px;align-items:center}#add p{margin:0;flex:1;font-size:14px}
 #add button{min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--amber);color:var(--night);font-size:13px;font-weight:600}#add button.quiet{background:none;color:var(--soft)}
@@ -99,7 +100,7 @@ button.group.line{background:#2b2a29;padding:11px 16px;margin:14px 0 0;justify-c
 :is(a,button).group.line>*{padding:0;min-height:0}:is(a,button).group.line>*:before{content:none!important}.maker img{border-radius:50%}.maker span{color:var(--ink)}.maker small{display:block;color:var(--soft);font-size:.8125rem}
 dl.group>div{display:flex;justify-content:space-between;gap:16px}dl dt{flex:none;max-width:60%}dl dd{margin:0;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
 .pick select{appearance:none;-webkit-appearance:none;margin-left:auto;height:44px;margin-block:-8px;border:0;background:none;color:var(--soft);text-align:right;text-align-last:right}
-.sw span{flex:1}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
+.sw span{flex:1}.sw small{display:block;color:var(--soft);font-size:.8125rem;line-height:1.1rem}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
 .sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:62px;height:28px;margin:0;border-radius:14px;background:#4a4947;transition:background .2s}.sw input:after{content:'';position:absolute;left:2px;top:2px;width:37px;height:24px;border-radius:12px;background:#fff;transition:left .2s}.sw input:checked:after{left:23px}
 #crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#events-on:checked{background:#e0669f}
 .crimeMap>div{position:relative;padding:0;min-height:0}.crimeMap canvas{width:100%;height:auto}.crimeMap small{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:12px;background:#080808cc;font-size:11px;line-height:1.1rem}.crimeMap p{font-size:.8125rem;line-height:1.1875rem;color:var(--soft);min-height:0}
