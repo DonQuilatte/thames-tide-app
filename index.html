@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Thames Tide</title>
+<title>Tidal Affairs</title>
 <meta name="description" content="High and low tide times and a live river map for four Thames bridges.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#06080C">
+<meta name="theme-color" content="#080808">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Thames Tide">
+<meta name="apple-mobile-web-app-title" content="Tidal Affairs">
+<link rel="preload" as="image" href="don.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -45,31 +46,76 @@ dialog a{color:var(--water)}
 dialog label{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line)}
 dialog input{width:24px;height:24px;accent-color:var(--water)}
 dialog .done{width:100%;margin-top:18px}
-</style>
-</head>
-<body>
-<section id="add" hidden><p>Keep it on your phone like an app.</p><button id="how">Add it</button><button id="later" class="quiet">Not now</button></section>
-<main id="river"><canvas id="view" role="img"></canvas><div id="taps"></div></main>
+.ta{width:100%;max-width:440px;display:flex;align-items:center;justify-content:space-around;box-sizing:border-box;padding:8px 12px;background:#080808;color:white;font:550 13px system-ui,sans-serif;margin:0 auto;gap:8px}.ta a{color:#dce6ef;text-decoration:none;padding:0 12px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:30px}.ta a:first-child{padding:0 6px}.ta a:not(:first-child){flex:1}.ta svg{width:32px}.ta [aria-current],.ta a:hover{background:#26323e;color:#8eeafa}@media(max-width:355px){.ta a{padding:0 5px;font-size:12px}}.ta{flex-shrink:0;background:#06080c}#note{font-size:12px}</style>
+<link rel="stylesheet" href="tide.css?v=3"><style>
+#dayMap #openReplay{inset:0;width:100%;height:100%;border-radius:0}
+#taps .expandRiver,#dayMap #openReplay{cursor:zoom-in}
+#atlas{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;border-radius:0;overflow:hidden}
+body:has(#atlas[open]){overflow:hidden}
+#bigRiver{width:100%;height:100%;touch-action:none}
+.mapBar,.mapTools{position:absolute;display:flex;align-items:center;gap:8px;left:16px}
+.mapBar{top:calc(12px + env(safe-area-inset-top));right:16px;justify-content:space-between}
+.mapBar div,#atlas button{background:#09151cef;color:#fff9ed;border:1px solid #fff5;border-radius:24px;box-shadow:0 2px 8px #0003}
+.mapBar div{padding:9px 18px;font:16px Georgia}
+.mapBar small{display:block;font:11px system-ui;color:#ffbc69;margin-top:5px}
+.mapTools{bottom:calc(25px + env(safe-area-inset-bottom))}
+#atlas button{padding:0;min-width:46px;height:46px;font:24px system-ui}
+#atlas #mapPlay{padding:0 18px;font:550 13px system-ui}
+#atlas button:disabled{opacity:.55}
+.mast h1{margin:0;font:clamp(21px,6vw,26px)/1 Georgia,serif;letter-spacing:-1px;white-space:nowrap}
+#add #how{background:#ffbc69;color:#080808;border-color:#ffbc69}#add{padding-inline:min(5vw,23px)}
+#howMore,#copyLink{width:100%;margin-top:14px;background:none;color:var(--ink);border-color:#665d50}
+.steps{list-style:none;padding:0;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;margin:0;padding:13px 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px}
+.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:#ffbc69;color:#080808;font:600 15px/28px system-ui;text-align:center}
+.share{width:17px;height:20px;vertical-align:-4px;fill:none;stroke:#ffbc69;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#birdLine{margin:0;padding:2px 6% 12px;font-size:14px;min-height:64px}#birdLine a{color:#ffbc69;display:inline-block;padding:4px 0}#birdLine span{display:block}
+#juneNote{max-width:460px;margin:0 auto;padding:10px 20px 24px;color:var(--soft);font-size:13px;text-align:center}#juneNote a{color:#ffbc69}
+</style></head>
+<body class="map"><header class="mast"><h1>Tidal <i>Affairs</i></h1><label><select id="location" aria-label="Choose a river location"></select></label></header>
+<section id="add" hidden><p>Keep it on your phone like an app.</p><button id="how">Show me how</button><button id="later" class="quiet">Not now</button></section>
+<a id="notice" hidden target="_blank" rel="noopener"></a>
+<div class="spread"><div>
+<div id="bridgeHero"><svg id="bridgeArt" viewBox="0 0 400 358" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="donkey"><clipPath id="face"><path d="M0 700L415 700 516 611 550 526 425 403 425 0H735V410L850 468 1030 492 1254 492V1254H0Z"/></clipPath><clipPath id="left"><path d="M0 350H413L459 460 553 521 544 596 491 659 420 690H0Z"/></clipPath><clipPath id="right"><path d="M693 0H1100V470L922 500 815 474 720 418Z"/></clipPath><g id="earLeft" clip-path="url(#left)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g id="earRight" clip-path="url(#right)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g clip-path="url(#face)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g></g><g id="panorama"></g></svg><button class="openTides" aria-label="See next tides"></button></div>
+<div id="actions"><button id="runDay">Replay 24h</button><button id="returnNow" hidden>Now</button><button id="june" hidden>Summer</button><button id="times">Tide times</button><button id="near">Nearby</button><button id="options">More</button></div>
+</div><section id="dayPane" hidden><div class="dayHead"><span>24 HOURS &nbsp; / &nbsp; PREDICTED</span><output id="dayTime"></output></div><div id="lineBox"><svg viewBox="0 0 400 109" id="playCurve"></svg><input type="range" min="0" max="1440" step="1" value="0" id="scrub" aria-label="Explore the previous 24 hours"></div><div id="turns"></div><p id="birdLine" hidden></p><div id="dayMap"><canvas id="playMap" width="800" height="294" aria-label="River map at selected time"></canvas><button id="openReplay" aria-label="Expand river map"></button><button id="dayZoom" aria-label="Zoom replay map"></button><button id="dayPan" aria-label="Move along the river" hidden></button></div></section><div id="chartClip"><main id="river"><canvas id="view" role="img"></canvas><div id="taps"></div></main></div></div><div id="astro"></div><p id="juneNote" hidden>20 June 2026, British Summer Time. Modelled bridge tides with hourly weather estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
 <p id="note" role="status">Working out the tide…</p>
 <nav id="places" aria-label="Bridge"></nav>
 
+<dialog id="atlas" aria-label="Full screen river map">
+<canvas id="bigRiver"></canvas>
+<div class="mapBar"><div><strong id="riverName"></strong><small id="riverTime"></small></div><button id="mapClose" autofocus aria-label="Close map">&times;</button></div>
+<div class="mapTools"><button id="mapLess" aria-label="Zoom out">&minus;</button><button id="mapMore" aria-label="Zoom in">+</button><button id="mapAlong" aria-label="Move along river">&rarr;</button><button id="mapPlay">Pause</button></div>
+</dialog>
+<dialog id="install" aria-labelledby="it">
+<h2 id="it">Put it on your Home Screen</h2>
+<div id="ios"><p>An iPhone or iPad does not let a page add itself, so the last taps are yours.</p>
+<p id="notSafari" hidden><b>You are not in Safari.</b> Copy the link and open it in Safari first.</p>
+<ol class="steps">
+<li><span>In the address bar, tap <svg class="share" viewBox="0 0 20 24" role="img" aria-label="the three lines"><path d="M2 7h16M2 12h16M2 17h11"/></svg> or <b>•••</b>. Then tap <b>Share</b> <svg class="share" viewBox="0 0 20 24" role="img" aria-label="a square with an arrow up"><path d="M10 15V2M6 6l4-4 4 4M6 9H3v13h14V9h-3"/></svg></span></li>
+<li><span>Tap <b>View More</b>, or scroll down the list.</span></li>
+<li><span>Tap <b>Add to Home Screen</b>.</span></li>
+<li><span>Tap <b>Add</b> at the top right. The icon is now with your apps.</span></li>
+</ol></div>
+<div id="android"><ol><li>Tap the <b>⋮</b> menu at the top of Chrome.</li><li>Tap <b>Add to Home screen</b>, then <b>Install</b>.</li></ol></div>
+<div id="desk"><p>On a phone, open this page in Safari or Chrome.</p></div>
+<button id="copyLink">Copy the link</button>
+<button class="done" id="gotIt">Close</button>
+</dialog>
 <dialog id="more" aria-labelledby="mt">
-<h2 id="mt">Thames Tide</h2>
+<h2 id="mt">Tidal <i>Affairs</i></h2>
 <label>Show crime reports on the map<input type="checkbox" id="crime"></label>
 <label>Show wildlife on the map<input type="checkbox" id="wild"></label>
-<h3>Put it on your Home Screen</h3>
-<div id="ios"><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button, the square with an arrow. It may be behind the <b>…</b> button.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
-<div id="android"><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top.</li><li>Choose <b>Add to Home screen</b>, then <b>Install</b>.</li></ol></div>
-<div id="desk"><p>On a phone, open this page in Safari or Chrome and add it from the Share button or the menu.</p></div>
+<button id="howMore">Put it on your Home Screen</button>
 <h3>How good are the times?</h3>
 <p>They are estimates, worked out from Environment Agency river gauges. High water is usually within 15 minutes, and can be 30 minutes out. Low water and strong wind or rain can make it worse. Heights are above the usual lowest tide at that bridge.</p>
 <p><b>Do not use this for boating, or to decide whether the foreshore or a towpath is safe.</b> Use the <a id="official" target="_blank" rel="noopener" href="https://easytide.admiralty.co.uk/">official tide tables</a>.</p>
-<p>Made by <a href="https://github.com/DonQuilatte" target="_blank" rel="noopener">DonQ</a>. Nothing about you is collected. Your settings stay on this device.</p>
+<p>Made by <a href="https://github.com/DonQuilatte" target="_blank" rel="noopener">DonQ</a>. Data providers receive requests from your browser. Your settings stay on this device.</p>
 <button class="done" id="done">Done</button>
+<p>Station locations powered by <a href="https://tfl.gov.uk/info-for/open-data-users/" target="_blank" rel="noopener">TfL Open Data</a>. Red indicates Tube, orange indicates London Overground.</p>
 </dialog>
-<script src="tides.js"></script>
-<script src="app.js"></script>
-<script src="widget.js"></script>
-<script>start()</script>
+<script src="tides.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="widget.js?v=3"></script>
+<script src="river.js?v=3"></script><script src="illustration.js?v=3"></script><script src="replay.js?v=3"></script><script>start();openDayLink()</script>
 </body>
 </html>

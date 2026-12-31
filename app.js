@@ -2,7 +2,7 @@
 var widget;
 const $id=x=>document.getElementById(x);
 const node=type=>(...args)=>({type,args});
-const[ZStack,VStack,HStack,Text,Icon,Gauge,Link,Rectangle,Canvas,Button]=["ZStack","VStack","HStack","Text","Icon","Gauge","Link","Rectangle","Canvas","Button"].map(node);
+const[ZStack,VStack,HStack,WidgetText,Icon,Gauge,Link,Rectangle,Canvas,Button]=["ZStack","VStack","HStack","Text","Icon","Gauge","Link","Rectangle","Canvas","Button"].map(node);
 const claude={ask:async()=>{throw new Error("no text")}};
 const disk={get(k,d){try{return JSON.parse(localStorage.getItem("tide."+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("tide."+k,JSON.stringify(v))}catch{}}};
 const kept=disk.get("kept",{}),storage={get:(k,d)=>kept[k]??d,set:(k,v)=>{kept[k]=v;disk.set("kept",kept)},remove:k=>{delete kept[k]}};
@@ -33,7 +33,7 @@ function paint(){
 }
 function draw(){
   const root=widget.render(context()),drawing=canvasOf(root),box=$id("taps"),[w,h]=SIZES[family],focus=[...box.children].indexOf(document.activeElement);
-  art=drawing.args[1];const el=$id("view");el.setAttribute("aria-label",drawing.args[0].label);
+  syncScene();art=drawing.args[1];const el=$id("view");el.setAttribute("aria-label",drawing.args[0].label);
   el.style.width=$id("river").style.width=w*scale+"px";el.style.height=$id("river").style.height=h*scale+"px";
   box.replaceChildren(...root.args.flat().filter(n=>n?.type==="Link"||n?.type==="Button").map(n=>{
     const link=n.type==="Link",p=n.args.find(a=>a?.offset),size=n.args.find(a=>a?.type==="Rectangle").args[0],t=document.createElement(link?"a":"button");
@@ -42,18 +42,24 @@ function draw(){
     t.setAttribute("aria-label",p.label);
     Object.assign(t.style,{left:p.offset.x*scale+"px",top:p.offset.y*scale+"px",width:size.width*scale+"px",height:size.height*scale+"px"});
     return t}));
+
+  VIEW.rect=null;paint();
+  if(VIEW.rect){
+    const {x,y,w,h}=VIEW.rect,b=document.createElement("button");
+    b.className="expandRiver";b.setAttribute("aria-label","Expand river map");b.onclick=openAtlas;
+    Object.assign(b.style,{left:x*scale+"px",top:y*scale+"px",width:w*scale+"px",height:h*scale+"px"});
+    box.querySelectorAll('[aria-label="Nearby"]').forEach(e=>e.remove());
+    box.prepend(b);
+  }
   if(focus>=0)box.children[Math.min(focus,box.children.length-1)]?.focus();
-  paint();
 }
 function fit(){
-  const w=document.documentElement.clientWidth,h=innerHeight-64;
-  family=w>=780?"extraWide":"extraLarge";
-  const[a,b]=SIZES[family];scale=Math.max(.8,Math.min(w/a,Math.max(h/b,family==="extraLarge"?Math.min(w,400)/a:0),1.9));
+  family="extraLarge";scale=($id("chartClip").clientWidth||342)/342;
   if(art)draw();
 }
 function say(){
   const f=fresh(fix),old=f&&(Date.now()-(TIDE_EPOCH+f.at*HOUR))/HOUR;
-  $id("note").textContent=problem||(f&&old<7?"Estimates, checked against today’s gauge.":"Estimates. The river gauge is offline now.");
+  $id("note").textContent=problem||(f&&old<7?"Estimates, checked against today’s gauge.":"Estimated tides. No recent gauge check.");
 }
 async function load(){
   const mine=bridge,serial=++loading,ctx=context();ctx.state={...ctx.state};problem="";
@@ -72,15 +78,17 @@ async function readGauge(){
   try{const r=await fetch(GAUGE,{signal:AbortSignal.timeout?.(20000)});if(!r.ok)return;const f=gaugeCheck((await r.json()).items??[]);if(f){fix={...f,read:Date.now()};disk.set("fix",fix);await load()}}catch{}
 }
 function choose(name){
-  bridge=name;disk.set("bridge",name);context().state.view=null;
+  if(playback)endDay();
+  bridge=name;$id("location").value=name;disk.set("bridge",name);context().state.view=null;
   for(const b of $id("places").children)if(b.dataset.bridge)b.setAttribute("aria-pressed",b.dataset.bridge===name);
   draw();load();
 }
 let installPrompt=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
-function start(){
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$id("how").textContent="Add it";});
+function start(){const target=Number(new URLSearchParams(location.search).get("place"));if(location.search.includes("place=")&&BRIDGES[target])bridge=BRIDGES[target][0];
   $id("places").append(...BRIDGES.map(([name,label])=>{const b=document.createElement("button");b.textContent=label;b.dataset.bridge=name;b.setAttribute("aria-pressed",name===bridge);b.onclick=()=>choose(name);return b}),
     Object.assign(document.createElement("button"),{textContent:"More",onclick:()=>$id("more").showModal()}));
+  $id("location").append(...BRIDGES.map(([name])=>new Option(name,name)));$id("location").value=bridge;$id("location").onchange=e=>{choose(e.target.value);scrollTo(0,0)};
   $id("crime").checked=crime;$id("wild").checked=wild;
   $id("crime").onchange=e=>{crime=e.target.checked;disk.set("crime",crime);load()};
   $id("wild").onchange=e=>{wild=e.target.checked;disk.set("wild",wild);load()};
@@ -89,7 +97,14 @@ function start(){
   $id("more").onclick=e=>{if(e.target===$id("more"))$id("more").close()};
   $id("add").hidden=installed()||!(phoneApple||android)||disk.get("later",0)>Date.now()-30*24*HOUR;
   $id("later").onclick=()=>{disk.set("later",Date.now());$id("add").hidden=true};
-  $id("how").onclick=async()=>{if(installPrompt){installPrompt.prompt();const r=await installPrompt.userChoice;installPrompt=null;if(r.outcome==="accepted")$id("add").hidden=true}else{$id("more").showModal();$id(phoneApple?"ios":android?"android":"desk").scrollIntoView({block:"center"})}};
+  // Only Chrome on Android lets a page ask to be added. An iPhone never does, so it gets the steps.
+  const install=$id("install"),safari=/Safari\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|GSA\//.test(navigator.userAgent);
+  $id("notSafari").hidden=$id("copyLink").hidden=!phoneApple||safari;
+  $id("howMore").hidden=installed();
+  $id("howMore").onclick=$id("how").onclick=async()=>{$id("more").close();if(!installPrompt)return install.showModal();installPrompt.prompt();const r=await installPrompt.userChoice;installPrompt=null;if(r.outcome==="accepted")$id("add").hidden=true};
+  $id("gotIt").onclick=()=>install.close();
+  install.onclick=e=>{if(e.target===install)install.close()};
+  $id("copyLink").onclick=async e=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);e.target.textContent="Copied"}catch{e.target.textContent=location.host+location.pathname}};
   addEventListener("appinstalled",()=>{$id("add").hidden=true});
   fit();draw();load().then(readGauge);
   addEventListener("resize",fit);
@@ -97,6 +112,6 @@ function start(){
   document.addEventListener("visibilitychange",refresh);setInterval(refresh,30*6e4);
   setInterval(()=>{if(document.visibilityState==="visible"){draw();say()}},6e4);
   // The water moves only while the app is in view.
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.visibilityState==="visible"&&art){VIEW.phase=(VIEW.phase+.03)%1;paint()}},100);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(document.visibilityState==="visible"&&art&&!playback){VIEW.phase=(VIEW.phase+.03)%1;paint()}},100);
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
