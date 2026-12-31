@@ -17,13 +17,13 @@ const tapCanvas=(c,w,h,k)=>{const W=Math.round(w*k),H=Math.round(h*k);if(c.width
 // Draws one map at a zoom, with the share `at` of it in the middle of a port. Returns the places of its markers there.
 function drawGround(c,names,k,model,box,port,z,at,full,ms){
  const area={x:box.x+box.w/2-box.w*z/2,y:box.y+box.h/2-box.h*z/2,w:box.w*z,h:box.h*z},tx=port.w/2-area.x-at[0]*area.w,ty=port.h/2-area.y-at[1]*area.h
- const hits=[],heat=[],event=pinnedEvent(ms),month=model.monthFull;let crews=null
+ const hits=[],heat=[],event=model.scenario?null:pinnedEvent(ms),month=model.monthFull;let crews=null
  for(const x of [c,names]){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,x.canvas.width,x.canvas.height);x.setTransform(k,0,0,k,0,0);x.lineCap=x.lineJoin='round';x.translate(tx,ty)}
  const mark=(u,v,dx,dy,width,height,draw,detail,name)=>{
   // Names and markers are on a layer of their own, above the boats.
   hits.push({x:u+dx+tx,y:v+dy+ty,dx,dy,u:(u-area.x)/area.w,v:(v-area.y)/area.h,width,height,detail,name,draw,pen:Object.fromEntries(['font','textAlign','textBaseline','lineJoin','lineCap'].map(k=>[k,c[k]]))})
  }
- VIEW=viewFor(ms,{full,part:'ground',camera:{z,x:0,y:0},
+ VIEW=viewFor(ms,{full,scenario:model.scenario,part:'ground',camera:{z,x:0,y:0},
   crews:(axis,deck,relief)=>{crews={axis:axis.map(([x,y])=>[x+tx,y+ty]),deck:deck.map(([x,y])=>[x+tx,y+ty]),half:6*relief,zoom:z,width:box.w*z}},
   heat:(P,[a,b,n])=>{const [x,y]=P([a,b]),[i,j]=P([a+phone.reach,b]),[m,l]=P([a,b+phone.reach]);heat.push({at:[a,b],n,x:x+tx,y:y+ty,rx:Math.hypot(i-x,m-x),ry:Math.hypot(j-y,l-y)})},
   // The same choice of place as in the app: on the river, away from the bridge, the chip and the key.
@@ -111,6 +111,13 @@ class RiverPane{
   if(key!==this.key){
    this.key=key
    const c=tapCanvas(this.ground,port.w,port.h,px),n=tapCanvas(this.names,port.w,port.h,px),r=drawGround(c,n,px,m,box,port,z,at,full?box.w:0,ms)
+   // The raster is the same square and orientation as the full bridge drawing.
+   // Keep it below names and markers, and cache it between animation frames.
+   if(full&&this.rise){
+    const side=box.w*z
+    c.setTransform(px,0,0,px,0,0)
+    c.drawImage(this.rise,port.w/2-at[0]*side,port.h/2-at[1]*side,side,side)
+   }
    this.crews=r.crews;this.light=light;this.hits=r.hits.filter(h=>h.detail&&h.x>-9&&h.x<port.w+9&&h.y>-9&&h.y<port.h+9)
    const words=JSON.stringify(this.hits.map(h=>h.detail.title))
    if(words!==this.words){this.words=words;this.list.replaceChildren(...this.hits.map((h,i)=>{const b=make('button',h.detail.title);b.onclick=()=>openSheet(this.hits[i].detail);return b}))}
@@ -128,7 +135,7 @@ class RiverPane{
   if(!this.key||!this.ground.width||!this.names.width||!this.el.checkVisibility())return
   const {port,k}=this,px=k*Math.min(3,devicePixelRatio||1),c=tapCanvas(this.canvas,port.w,port.h,px)
   c.setTransform(1,0,0,1,0,0);c.drawImage(this.ground,0,0);c.setTransform(px,0,0,px,0,0)
-  if(this.crews)drawCrews(c,this.crews,port,this.light)
+  if(this.crews&&!this.risePath)drawCrews(c,this.crews,port,this.light)
   if(!this.full){const f=c.createLinearGradient(0,0,0,port.h);[[0,1],[.14,.02],[.75,0],[1,1]].forEach(([a,v])=>f.addColorStop(a,'rgba(8,8,8,'+v+')'));c.fillStyle=f;c.fillRect(0,0,port.w,port.h)}
   c.setTransform(1,0,0,1,0,0);c.drawImage(this.names,0,0)
  }
@@ -166,18 +173,75 @@ class RiverPane{
 
 // ---- The full screen.
 const atlas=$id('atlas'),atlasPane=new RiverPane($id('bigMap'),true),pagePane=new RiverPane($id('map'),false)
+riverCredits()
+let horizon=null,highCase=false
+for(const entry of RIVER_DATA.horizons){
+ const b=document.createElement('button')
+ b.textContent=entry.years+' years'
+ b.onclick=()=>{horizon=entry;drawAtlas()}
+ $id('horizons').append(b)
+}
+$id('riseLow').onclick=()=>{highCase=false;drawAtlas()}
+$id('riseHigh').onclick=()=>{highCase=true;drawAtlas()}
+function foldRise(folded){
+ $id('riseControls').hidden=folded
+ $id('riseFold').setAttribute('aria-expanded',String(!folded))
+ $id('risePanel').classList.toggle('folded',folded)
+}
+$id('riseFold').onclick=()=>{foldRise(!$id('riseControls').hidden);drawAtlas()}
+$id('riseShow').onclick=()=>{
+ foldRise(false)
+ horizon=RIVER_DATA.horizons[0];highCase=false;drawAtlas();$id('riseHide').focus()
+}
+$id('riseHide').onclick=()=>{horizon=null;drawAtlas();$id('riseShow').focus()}
+$id('riseMethod').onclick=()=>{openSettings('credits');$id('floodCredits').previousElementSibling.scrollIntoView({block:'start'})}
+atlas.addEventListener('close',()=>{horizon=null;loadRise(null)})
+function loadRise(path){
+ if(atlasPane.risePath===path)return
+ atlasPane.risePath=path;atlasPane.rise=null;atlasPane.key=''
+ if(!path)return
+ const img=new Image()
+ $id('riseLegend').textContent='Loading layer…'
+ img.onload=img.onerror=()=>{
+  if(atlasPane.risePath!==path)return
+  if(img.naturalWidth)atlasPane.rise=img
+  $id('riseLegend').textContent=atlasPane.rise?'Extra reach vs 2026 high spring tide':'Layer unavailable'
+  atlasPane.key='';atlasPane.draw()
+ }
+ img.src=path
+}
+function updateRise(geo){
+ const available=RIVER_DATA.bridges[bridge]===geo&&!!geo
+ if(!available)horizon=null
+ $id('riseShow').hidden=!available||!!horizon
+ $id('riseShow').setAttribute('aria-expanded',String(!!horizon))
+ $id('risePanel').hidden=!horizon
+ $id('riverTime').hidden=!!horizon
+ if(!horizon){loadRise(null);return}
+ const {years,year,low,high}=horizon
+ $id('riseYear').textContent=year
+ $id('riseTitle').textContent=$id('riseControls').hidden?(highCase?'Worst +'+high:'Best +'+low)+' cm':'Flood scenarios'
+ $id('riseLow').textContent='Best case +'+low+' cm'
+ $id('riseHigh').textContent='Worst case +'+high+' cm'
+ $id('riseNote').textContent=(year>2100?'Exploratory':'Illustration')+', not a flood warning'
+ for(const [i,b] of [...$id('horizons').children].entries())b.setAttribute('aria-pressed',String(RIVER_DATA.horizons[i]===horizon))
+ $id('riseLow').setAttribute('aria-pressed',String(!highCase))
+ $id('riseHigh').setAttribute('aria-pressed',String(highCase))
+ loadRise('rise/rise-'+geo+'-'+years+'-'+(highCase?'high':'low')+'.png')
+}
 pagePane.onMap=openAtlas
 function openAtlas(){atlasPane.reset();atlas.showModal();atlas.focus();drawAtlas()}
 const mapModel=()=>window.bridgeDisplay.model
 function drawAtlas(){
  if(!atlas.open||document.hidden)return
  const m=mapModel(),ms=shownTime()
- atlasPane.show(m,null,1,ms)
+ updateRise(m.geo)
+ atlasPane.show(horizon?{...m,scenario:true}:m,null,1,ms)
  $id('riverName').textContent=bridge
  $id('riverTime').textContent=[playback?'Replay':'Now',clock.format(ms),m.height==='–'?'':m.height+' predicted'].filter(Boolean).join(' · ')
  $id('riverKey').innerHTML=(m.layers&1?'<span class="crimeInk"><svg viewBox="0 0 20 20"><path d="M10 1L19 10L10 19L1 10Z"/></svg>Crime</span>':'')+(m.layers&2?'<span class="wildInk"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/></svg>Wildlife</span>':'')
- const f=floodNow();$id('riverFlood').hidden=!f.level;$id('riverFlood').textContent=f.level?f.title:'';$id('riverFlood').className='riverFlood '+f.level
- $id('mapPlay').hidden=!playback
+ const f=floodNow();$id('riverFlood').hidden=!f.level;$id('riverFlood').textContent=f.level?(horizon?'Now · ':'')+f.title:'';$id('riverFlood').className='riverFlood '+f.level
+ $id('mapPlay').hidden=!playback||!!horizon
  if(playback){const on=playback.running;if($id('mapPlay').dataset.on!==String(on)){$id('mapPlay').dataset.on=on;$id('mapPlay').innerHTML=svgIcon(on?PAUSE:PLAY);$id('mapPlay').setAttribute('aria-label',on?'Pause':'Play')}}
 }
 $id('mapClose').onclick=()=>atlas.close()

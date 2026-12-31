@@ -35,20 +35,25 @@ function illustrate(ms){
  const weather=[weatherWord(air?.code),m.air?.split(',')[0],m.wind].filter(Boolean).join(' · ')
  if(!playback||playback.running&&!playback.hold)flow+=Math.min(.1,(ms-lastFrame)/1000)*(trend==='Falling'?-23:23)
  const caption=playback?.isJune&&visit>=2.36&&visit<(species?8.02:8.22)
+ const root=parseFloat(getComputedStyle(document.documentElement).fontSize)/16,wide=$id('bridgeHero').clientWidth||400
+ // Under the river, below its ripples, is the room for the words about a guest. When the tide is low there is little black left there, so the drawing is taller then.
+ const room=playback?0:Math.max(0,Math.round(H+34+46*root*400/wide-358))
  const bottom=write([m.place??bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer day':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
- $id('guest').style.opacity=caption?clamp((visit-2.36)*4):0
- if(caption){$id('guest').firstChild.textContent=kinds[species];$id('guest').lastChild.textContent=species?'Seen nearby on 17 August 2026':wagtailDate()}
  // Large text goes above the drawing, on the ground colour.
  // On a narrow phone the words need more of the sky, so there is more sky above the drawing.
- const extra=Math.max(0,Math.round(bottom-168)),W=bottom>0?skyWords(edge,r,air?.code,bottom,extra):null,box='0 '+-extra+' 400 '+(358+extra),art=$id('bridgeArt')
+ const extra=Math.max(0,Math.round(bottom-168)),W=bottom>0?skyWords(edge,r,air?.code,bottom,extra):null,box='0 '+-extra+' 400 '+(358+extra+room),art=$id('bridgeArt')
  if(art.getAttribute('viewBox')!==box)art.setAttribute('viewBox',box)
  $id('words').style.color=W?W.css:''
- $id('panorama').innerHTML='<rect width="400" height="358" fill="#080808"/>'+(extra?'<rect y="'+-extra+'" width="400" height="'+(extra+1)+'" fill="rgb('+skyAt(edge,r,air?.code,0)[0].map(Math.round)+')"/>':'')+(W?W.soft:'')+'<g transform="scale(1 .9)">'+sky+'</g>'+weatherSky(air,z,H,t)+landmarks(z,H,air)+(W?'<g mask="url(#soft)">'+weatherAir(air,z,H,t)+'</g>'+W.drawn:weatherAir(air,z,H,t))
+ $id('panorama').innerHTML='<rect width="400" height="'+(358+room)+'" fill="#080808"/>'+(extra?'<rect y="'+-extra+'" width="400" height="'+(extra+1)+'" fill="rgb('+skyAt(edge,r,air?.code,0)[0].map(Math.round)+')"/>':'')+(W?W.soft:'')+'<g transform="scale(1 .9)">'+sky+'</g>'+weatherSky(air,z,H,t)+landmarks(z,H,air)+(W?'<g mask="url(#soft)">'+weatherAir(air,z,H,t)+'</g>'+W.drawn:weatherAir(air,z,H,t))
  // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
  $id('visitors').innerHTML=passing(ms,H,air)
+ const told=caption?[kinds[species],'Spotted nearby '+ago(species?'2026-08-17':'2026-12-27')]:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
+ sign.style.opacity=!told?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):clamp(Math.min(riverFact.time,9-riverFact.time)*2)
+ // The last words stay while they fade, and then go, so that a screen reader finds none.
+ if(told){sign.hidden=false;if(sign.firstChild.textContent!==told[0]||sign.lastChild.textContent!==told[1]){sign.firstChild.textContent=told[0];sign.lastChild.textContent=told[1]}}else sign.hidden=true
  const [frame,rest]=river(t,r).split('<g id="donHere"></g>'),outer='<g transform="translate(-70 0) scale(.9)">'
  $id('donFrame').setAttribute('transform','translate(-70 0) scale(.9) '+frame.match(/transform="([^"]+)"/)[1])
- $id('foreground').innerHTML=outer+frame+rest+'</g>'
+ $id('foreground').innerHTML=outer+frame+rest+'</g>'+(guest?inFront(guest.kind,still.matches?poseOf(guest.kind):guestAge,H):'')
  donkey.querySelector('#earLeft').setAttribute('transform',ears.left)
  donkey.querySelector('#earRight').setAttribute('transform',ears.right)
  const astro=times+'<br><em>'+lunarInfo.desc+'</em><br>'+lunarInfo.when
@@ -57,9 +62,8 @@ function illustrate(ms){
 }
 $id('times').onclick=document.querySelector('.openTides').onclick=()=>go('tides')
 $id('near').onclick=()=>go('near')
-setInterval(()=>{if(!document.hidden&&!playback&&!still.matches)illustrate(performance.now())},65)
-
-function wagtailDate(){
- const ago=dayOf(Date.now(),'Europe/London')-dayOf('2026-12-27','Europe/London')
- return ago>0&&ago<=7?'Seen nearby last Sunday  /  27 Dec 2026':'Seen nearby on 27 December 2026'
-}
+// The replay is the last file to load, and a timer may come before it.
+const waits=()=>typeof playback==='undefined'||playback||document.hidden
+setInterval(()=>{if(!waits()&&!still.matches)illustrate(performance.now())},65)
+// With Reduce Motion the picture changes only when a guest comes or goes.
+setInterval(()=>{if(!waits()&&still.matches)illustrate(performance.now())},1000)

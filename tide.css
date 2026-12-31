@@ -61,7 +61,7 @@ option{background:#151514;color:#fff}
 #words .height{grid-area:height;font:2.6875rem/2.875rem Georgia,serif;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}#words .trend{grid-area:trend;font:1.1875rem/1.5rem Georgia,serif;text-align:right;padding-top:3px}
 #words .reading span:nth-child(3){grid-area:under;margin-top:1px}#words .end{grid-area:flow;text-align:right;padding-top:3px}
 .apart #words{position:static;padding-bottom:14px}.apart #words .reading{display:block}.apart #words .reading span{margin-top:4px}.apart #words :is(.trend,.end),.apart #words .pair span:last-child{text-align:left;margin-left:0}
-#guest{position:absolute;inset:auto 0 14px;margin:0;text-align:center;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}
+#guest{position:absolute;inset:auto 0 6px;margin:0;text-align:center;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}
 /* The replay */
 #dayPane{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dayHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:.9375rem}.dayHead span{font-weight:500}#dayTime{color:var(--amber);font-variant-numeric:tabular-nums}
@@ -131,3 +131,32 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap
 fieldset{min-width:0;border:0}fieldset:disabled{opacity:.45}
 optgroup{background:#151514;color:var(--soft);font-style:normal}
 #share{color:var(--amber)}#share span{min-width:0;overflow-wrap:anywhere}
+
+#factCredits summary{cursor:pointer}
+#factCredits summary span,#factCredits p,#floodCredits p{display:block;font-size:.9375rem;line-height:1.35rem}
+#factCredits summary span,#factCredits p{margin:.35rem 0 0}
+#factCredits p{color:var(--soft)}
+#riseTools{--water:#4de4ff;position:absolute;left:14px;bottom:calc(81px + env(safe-area-inset-bottom));width:min(360px,100% - 28px);pointer-events:none}
+#riseTools button{display:flex;justify-content:center;align-items:center;font-weight:600;border:none;background:none;padding:0;min-height:44px}
+#riseTools #riseShow{pointer-events:auto;gap:8px;border-radius:24px;background:#080808e6;border:1px solid #ffffff4d;min-height:46px;padding:0 16px}
+#risePanel{pointer-events:auto;background:#080808f0;color:var(--ink);padding:0 12px 12px;border-radius:20px;font-size:.8125rem;line-height:1.1875rem;max-height:calc(100dvh - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+.riseTitle,.riseChoice{display:flex;align-items:center;gap:5px}
+.riseTitle{font-size:1.0625rem;line-height:1.375rem}
+#riseYear{margin-left:auto;color:var(--water)}
+#riseHide{width:44px;margin-right:-6px}
+#riseTools .riseChoice button{flex:1;background:#ffffff21;border-radius:12px;padding:0 3px}
+#riseTools [aria-pressed=true]{color:var(--ground);background:var(--water)!important}
+.riseChoice+.riseChoice{margin-top:5px}
+#riseLegend{color:var(--water);margin:9px 0 3px}
+#riseLegend:before{display:inline-block;content:"";background:currentColor;border-radius:2px;width:11px;height:11px;margin-right:6px}
+#riseNote{font-weight:700}.riseFoot{color:var(--soft)}#riseMethod{background:none;border:0;padding:0;min-height:44px;color:var(--amber);text-decoration:underline;font-size:inherit}
+@media(max-height:500px) and (min-width:630px){
+ #riseTools:has(#risePanel:not([hidden])){left:auto;right:14px;bottom:calc(56px + env(safe-area-inset-bottom));width:min(350px,50vw)}
+ #risePanel{max-height:calc(100dvh - 124px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+#riseTools #riseFold{flex:1;gap:7px;text-align:left}
+#risePanel.folded #riseFold .ic{transform:rotate(180deg)}
+#risePanel.folded #riseTitle{font-size:.9375rem}
+#risePanel.folded .riseFoot{display:none}
+/* On the smallest phones the longest lines about the river need smaller letters to stay on one line, as in the iPhone app. */
+@container (max-width:300px){#guest span{font-size:.65rem}}

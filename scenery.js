@@ -125,40 +125,126 @@ function landmarks(z,H,w){
 const LEAFY=['Hammersmith Bridge','Kew Bridge','Chelsea Bridge','Albert Bridge'],ESTUARY=['Tilbury','Gravesend','Coryton','Southend-on-Sea','Sheerness']
 const flap=(s,f)=>Math.sin(s*f)
 const ANIMALS={
- swan:{time:22,when:c=>c.day&&LEAFY.includes(bridge),draw:(u,s,c)=>swim(u,c,1,`<g fill="#fff" stroke="#080808" stroke-width="1.1"><path d="M-20 3Q-25 -9 -15 -8Q-4 -17 9 -8Q13 -5 11 3Z"/><path d="M8 -2Q17 -8 11 -18Q8 -27 15 -28Q21 -27 20 -22Q16 -24 15.500 -20Q21 -8 13 3Z"/></g><path d="M19.500 -24.500L26 -21L20 -21Z" fill="#ff9d47"/><path d="M-13 -5Q-3 -12 7 -5" stroke="#080808" stroke-width=".7" fill="none"/>`)},
- mallards:{time:20,when:c=>c.day&&!ESTUARY.includes(bridge),draw:(u,s,c)=>swim(u,c,-1,[0,27].map((x,i)=>`<g transform="translate(${-x} ${Math.sin(s*2+i)*.6})"><path d="M-12 3Q-17 -5 -11 -4Q-2 -9 6 -3L8 3Z" fill="${i?'#80664a':'#b9bcb8'}" stroke="#080808" stroke-width=".9"/><path d="M5 -1Q3 -11 9 -12Q14 -11 12 -5L9 1Z" fill="${i?'#80664a':'#1f5a48'}" stroke="#080808" stroke-width=".9"/><path d="M12.500 -8.500l6 1.500l-6 1Z" fill="#e2ad43"/></g>`).join(''))},
+ swan:{time:22,home:()=>LEAFY.includes(bridge),when:c=>true,draw:(u,s,c)=>swim(u,c,1,`<g fill="#fff" stroke="#080808" stroke-width="1.1"><path d="M-20 3Q-25 -9 -15 -8Q-4 -17 9 -8Q13 -5 11 3Z"/><path d="M8 -2Q17 -8 11 -18Q8 -27 15 -28Q21 -27 20 -22Q16 -24 15.500 -20Q21 -8 13 3Z"/></g><path d="M19.500 -24.500L26 -21L20 -21Z" fill="#ff9d47"/><path d="M-13 -5Q-3 -12 7 -5" stroke="#080808" stroke-width=".7" fill="none"/>`)},
+ mallards:{time:20,home:()=>!ESTUARY.includes(bridge),when:c=>true,draw:(u,s,c)=>swim(u,c,-1,[0,27].map((x,i)=>`<g transform="translate(${-x} ${Math.sin(s*2+i)*.6})"><path d="M-12 3Q-17 -5 -11 -4Q-2 -9 6 -3L8 3Z" fill="${i?'#80664a':'#b9bcb8'}" stroke="#080808" stroke-width=".9"/><path d="M5 -1Q3 -11 9 -12Q14 -11 12 -5L9 1Z" fill="${i?'#80664a':'#1f5a48'}" stroke="#080808" stroke-width=".9"/><path d="M12.500 -8.500l6 1.500l-6 1Z" fill="#e2ad43"/></g>`).join(''))},
  // It swims low, dives, and comes up farther on.
- cormorant:{time:19,when:c=>c.day,draw:(u,s,c)=>{const down=u>.36&&u<.62,sink=Math.max(clamp(1-Math.abs(u-.36)/.025),clamp(1-Math.abs(u-.62)/.025));return down?'':swim(.15+u*.7,c,1,`<g transform="translate(0 ${sink*20}) rotate(${u<.4?sink*30:0})" fill="#080808"><path d="M-17 1Q-8 -6 6 -3L9 4H-14Z"/><path d="M4 0Q12 -5 9 -14Q8 -20 13 -20L22 -21L15 -16Q14 -8 11 3Z"/><circle cx="13" cy="-18" r="1" fill="#ffbc69"/></g>`)}},
- seal:{time:15,when:()=>true,rare:()=>!ESTUARY.includes(bridge),draw:(u,s,c)=>{const up=clamp(Math.min(u,1-u)*7);return `<g transform="translate(${c.x} ${c.H+20-29*up+Math.sin(s*1.6)*.8})"><path d="M-12 14Q-13 -10 1 -11Q13 -10 13 1Q13 7 11 14Z" fill="${c.night?'#4b566b':'#3c444b'}" stroke="#080808" stroke-width="1"/><g transform="translate(${3*Math.sin(s*.7)} 0)"><circle cx="-1" cy="-3" r="1.500"/><circle cx="7" cy="-3" r="1.500"/><ellipse cx="3.500" cy="1.500" rx="2.200" ry="1.400"/><path d="M0 3l-8 1M0 4.500l-7 3M7 3l7 1M7 4.500l6 3" stroke="#e6e8e6" stroke-width=".5"/></g></g>`}},
- heron:{time:15,when:c=>c.day&&c.fly&&LEAFY.includes(bridge),draw:(u,s,c)=>{const f=flap(s,5.200);return cross(u,c,-1,188+6*Math.sin(s*.8),`<path d="M-14 1L-36 4" stroke="#080808" stroke-width="1.500"/><path d="M-15 1Q-2 -6 12 -2Q20 -9 24 -5L38 -3L23 -1Q17 2 12 3Q-2 7 -15 1Z" fill="#7d8c97" stroke="#080808" stroke-width=".9"/><path d="M8 -2Q-2 ${-22*f-4} -16 ${-27*f}Q-20 ${-10*f} -9 1Z" fill="#59666f" stroke="#080808" stroke-width=".9"/>`,.95)}},
- parakeets:{time:8,when:c=>c.day&&c.fly&&LEAFY.includes(bridge),draw:(u,s,c)=>cross(u,c,1,192,[[0,0],[-34,-13],[-58,8]].map(([x,y],i)=>`<g transform="translate(${x} ${y+3*Math.sin(s*3+i*2)})"><path d="M-26 1L-4 -3Q6 -7 9 -1Q5 4 -5 3Z" fill="#5da347" stroke="#080808" stroke-width=".7"/><path d="M8 -4q5 1 2 5l-3 -1Z" fill="#d8503f"/><path d="M3 -1Q-3 ${-13*flap(s+i*.4,24)} -11 ${-15*flap(s+i*.4,24)}L-6 1Z" fill="#3e7a35"/></g>`).join(''),.85)},
- geese:{time:17,when:c=>c.day&&c.fly,draw:(u,s,c)=>cross(u,c,-1,184,[[0,0],[-24,-9],[-24,10],[-48,-17],[-48,19]].map(([x,y],i)=>{const f=flap(s+i*.23,9);return `<g transform="translate(${x} ${y}) scale(.62)" fill="#080808"><path d="M-16 1Q-4 -6 8 -2L23 -5Q28 -5 28 -2L20 0L8 3Q-6 6 -16 1Z"/><path d="M5 -1Q-2 ${-15*f} -11 ${-20*f}L-7 1Z"/><path d="M22 -3l2 3" stroke="#fff" stroke-width="1.600"/></g>`}).join(''),1)},
- swifts:{time:7,when:c=>c.day&&c.fly&&c.month>=4&&c.month<=6,draw:(u,s,c)=>cross(u,c,1,190,[[0,0],[-28,-12],[-50,9],[-75,-4]].map(([x,y],i)=>`<path transform="translate(${x} ${y+8*Math.sin(s*2.500+i)}) rotate(${10*Math.sin(s*3+i)})" d="M8 0Q0 -4 -8 -13Q-5 -3 -3 0L-10 -2L-8 0L-10 2L-3 0Q-5 3 -8 13Q0 4 8 0Z" fill="#080808"/>`).join(''),.8)},
- bats:{time:12,when:c=>c.night&&c.fly&&c.month>=3&&c.month<=9&&LEAFY.includes(bridge),draw:(u,s,c)=>[0,1].map(i=>{const f=flap(s+i,22),x=-30+460*u+34*Math.sin(s*1.900+i*2),y=198+24*Math.sin(s*2.700+i*1.700);return `<path transform="translate(${x} ${y})" d="M0 -3L2 -5L2 -2Q8 ${-9*f-2} 15 ${-7*f}Q12 ${1-3*f} 9 ${3-2*f}Q5 1 0 5Q-5 1 -9 ${3-2*f}Q-12 ${1-3*f} -15 ${-7*f}Q-8 ${-9*f-2} -2 -2L-2 -5Z" fill="#080810"/>`}).join('')}
+ cormorant:{time:19,home:()=>true,when:c=>c.day,draw:(u,s,c)=>{const down=u>.36&&u<.62,sink=Math.max(clamp(1-Math.abs(u-.36)/.025),clamp(1-Math.abs(u-.62)/.025));return down?'':swim(.15+u*.7,c,1,`<g transform="translate(0 ${sink*20}) rotate(${u<.4?sink*30:0})" fill="#080808"><path d="M-17 1Q-8 -6 6 -3L9 4H-14Z"/><path d="M4 0Q12 -5 9 -14Q8 -20 13 -20L22 -21L15 -16Q14 -8 11 3Z"/><circle cx="13" cy="-18" r="1" fill="#ffbc69"/></g>`)}},
+ seal:{time:16,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('seal',s,c.H,false)},
+ dolphin:{time:15,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('dolphin',s,c.H,false)},
+ porpoise:{time:15,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('porpoise',s,c.H,false)},
+ beluga:{time:16,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('beluga',s,c.H,false)},
+ pilotWhale:{time:18,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('pilotWhale',s,c.H,false)},
+ whale:{time:18,home:()=>false,when:()=>true,draw:(u,s,c)=>seaAnimal('whale',s,c.H,false)},
+ // These land on the ear, see river.js.
+ wagtail:{time:9.5,home:()=>true,when:c=>c.day&&c.fly,draw:()=>''},
+ kingfisher:{time:9.5,home:()=>true,when:c=>c.day&&c.fly,draw:()=>''},
+ gull:{time:9.5,home:()=>true,when:c=>c.day&&c.fly,draw:()=>''},
+ heron:{time:15,home:()=>true,when:c=>c.fly,draw:(u,s,c)=>{const f=flap(s,5.200);return cross(u,c,-1,188+6*Math.sin(s*.8),`<path d="M-14 1L-36 4" stroke="#080808" stroke-width="1.500"/><path d="M-15 1Q-2 -6 12 -2Q20 -9 24 -5L38 -3L23 -1Q17 2 12 3Q-2 7 -15 1Z" fill="#7d8c97" stroke="#080808" stroke-width=".9"/><path d="M8 -2Q-2 ${-22*f-4} -16 ${-27*f}Q-20 ${-10*f} -9 1Z" fill="#59666f" stroke="#080808" stroke-width=".9"/>`,.95)}},
+ parakeets:{time:8,home:()=>LEAFY.includes(bridge),when:c=>c.day&&c.fly,draw:(u,s,c)=>cross(u,c,1,192,[[0,0],[-34,-13],[-58,8]].map(([x,y],i)=>`<g transform="translate(${x} ${y+3*Math.sin(s*3+i*2)})"><path d="M-26 1L-4 -3Q6 -7 9 -1Q5 4 -5 3Z" fill="#5da347" stroke="#080808" stroke-width=".7"/><path d="M8 -4q5 1 2 5l-3 -1Z" fill="#d8503f"/><path d="M3 -1Q-3 ${-13*flap(s+i*.4,24)} -11 ${-15*flap(s+i*.4,24)}L-6 1Z" fill="#3e7a35"/></g>`).join(''),.85)},
+ geese:{time:17,home:()=>true,when:c=>c.day&&c.fly,draw:(u,s,c)=>cross(u,c,-1,184,[[0,0],[-24,-9],[-24,10],[-48,-17],[-48,19]].map(([x,y],i)=>{const f=flap(s+i*.23,9);return `<g transform="translate(${x} ${y}) scale(.62)" fill="#080808"><path d="M-16 1Q-4 -6 8 -2L23 -5Q28 -5 28 -2L20 0L8 3Q-6 6 -16 1Z"/><path d="M5 -1Q-2 ${-15*f} -11 ${-20*f}L-7 1Z"/><path d="M22 -3l2 3" stroke="#fff" stroke-width="1.600"/></g>`}).join(''),1)},
+ swifts:{time:7,home:()=>true,when:c=>c.day&&c.fly&&c.month>=4&&c.month<=6,draw:(u,s,c)=>cross(u,c,1,190,[[0,0],[-28,-12],[-50,9],[-75,-4]].map(([x,y],i)=>`<path transform="translate(${x} ${y+8*Math.sin(s*2.500+i)}) rotate(${10*Math.sin(s*3+i)})" d="M8 0Q0 -4 -8 -13Q-5 -3 -3 0L-10 -2L-8 0L-10 2L-3 0Q-5 3 -8 13Q0 4 8 0Z" fill="#080808"/>`).join(''),.8)},
+ bats:{time:12,home:()=>LEAFY.includes(bridge),when:c=>c.night&&c.fly&&c.month>=3&&c.month<=9,draw:(u,s,c)=>[0,1].map(i=>{const f=flap(s+i,22),x=-30+460*u+34*Math.sin(s*1.900+i*2),y=198+24*Math.sin(s*2.700+i*1.700);return `<path transform="translate(${x} ${y})" d="M0 -3L2 -5L2 -2Q8 ${-9*f-2} 15 ${-7*f}Q12 ${1-3*f} 9 ${3-2*f}Q5 1 0 5Q-5 1 -9 ${3-2*f}Q-12 ${1-3*f} -15 ${-7*f}Q-8 ${-9*f-2} -2 -2L-2 -5Z" fill="#080810"/>`}).join('')}
 }
 // Along the water, or across the sky. `way` is 1 to the right.
 const swim=(u,c,way,art)=>`<g transform="translate(${way>0?-60+520*u:460-520*u} ${c.H+1+Math.sin(u*70)*.7}) scale(${way} 1)">${art}</g>`
 const cross=(u,c,way,y,art,size)=>`<g transform="translate(${way>0?-50+540*u:450-540*u} ${y}) scale(${way*size} ${size})">${art}</g>`
-let guest=null,nextGuest=null,lastGuest=''
-function pickAnimal(c){
- const fit=Object.keys(ANIMALS).filter(k=>k!==lastGuest&&ANIMALS[k].when(c)&&(!ANIMALS[k].rare?.()||Math.random()<.35))
- return fit[Math.floor(Math.random()*fit.length)]
+// The sea animals. They are about as large as the donkey, come close, look at it, and wink before they leave: its own trick.
+const INK='#080808'
+const eyeAt=(x,y,r,look,shut,k=1)=>shut?`<path d="M${x-r} ${y+r*.3}Q${x} ${y-r*1.1} ${x+r} ${y+r*.3}" fill="none" stroke="${INK}" stroke-width="${2.2/k}" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="${1.4/k}"/><circle cx="${x+look*r*.3}" cy="${y}" r="${r*.62}" fill="${INK}" stroke="none"/><circle cx="${x+look*r*.3-r*.22}" cy="${y-r*.22}" r="${r*.2}" fill="#fff" stroke="none"/>`
+const within=(s,a,b)=>s>=a&&s<b
+const splashAt=(x,H,q)=>q<=0||q>=1?'':[0,1,2,3,4,5,6].map(k=>`<ellipse cx="${x+(k-3)*11*q}" cy="${H-(14+9*(k*2%3))*Math.sin(Math.PI*q)}" rx="2.2" ry="3" fill="#fff"/>`).join('')
+const seaPose=(x,y,turn,k,way,art)=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${way*k} ${k})" stroke="${INK}" stroke-width="${1.8/k}" stroke-linejoin="round">${art}</g>`
+const dolphinArt=(open,shut)=>`<path d="M0 -9Q-3 -18 -10 -19Q-6 -13 -9 -7Z" fill="#4e5d6c"/><path d="M15 3Q22 ${5+3*open} 28 ${2+5*open}Q23 ${1+2*open} 17 1Z" fill="#e2dcc4"/><path d="M28 1Q22 -3 17 -5Q6 -12 -8 -8Q-18 -5 -25 0L-35 -5Q-31 2 -34 8L-25 4Q-10 8 4 7Q14 6 19 3Q24 4 28 1Z" fill="#6b7f92"/><path d="M18 3Q6 1 -14 3Q-4 7.5 5 6.5Q14 5.5 18 3Z" fill="#e2dcc4" stroke="none"/><path d="M25.5 1.6Q19 3.6 13 1.2M-6 -6.4Q3 -8.6 10 -5.6" fill="none" stroke-width=".7"/><path d="M7 5Q3 12 -4 13Q0 8 0 5Z" fill="#4e5d6c"/>${eyeAt(12.5,-1.8,2.5,1,shut,2.1)}`
+const porpoiseArt=shut=>`<path d="M-3 -8L0 -15Q5 -12 7 -7Z" fill="#4a5765"/><path d="M22 1Q21 -6 11 -8Q-4 -11 -17 -3L-27 4Q-12 9 6 8Q19 8 22 1Z" fill="#66768a"/><path d="M21 3Q12 3 -4 6Q10 9 18 6Z" fill="#d5dde2" stroke="none"/><path d="M21.5 1.6Q17 4.4 12.5 2.6" fill="none" stroke-width=".7"/>${eyeAt(13,-2,2.5,1,shut,2)}`
+// What a sea animal does at second s. The part in front of the donkey is asked for by itself.
+function seaAnimal(kind,s,H,front){
+ const to=(a,b)=>easeTo(s,a,b),pi=Math.PI
+ if(kind==='seal'){
+  if(front)return ''
+  // It pops up, slips under, and comes back nearer to copy the donkey.
+  const near=s>5.3,up=near?to(6.2,6.6)-to(14.4,15.1):to(.3,.8)-to(3.9,4.4),lean=to(11.7,12.2)-to(13.4,13.9),shut=within(s,12.4,13.1),blink=within(s,2.4,2.55)||within(s,9,9.15)
+  return `<g transform="translate(${(near?300:352)-10*lean} ${H+46-52*up-7*lean+Math.sin(s*1.6)}) rotate(${near?10*Math.sin(1.5*(s-7.2))*(to(7.2,7.6)-to(11.2,11.7))-7*lean:0})" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"><path d="M-31 44Q-33 8 -27 -14Q-20 -38 2 -38Q24 -38 29 -14Q34 8 33 44Z" fill="#9aa7b4"/><path d="M13 -31Q18 -30 17 -26Q12 -26 13 -31ZM22 -22Q27 -20 25 -15Q20 -17 22 -22ZM18 -13Q21 -13 21 -10Q18 -9 18 -13ZM25 -4Q30 -2 28 3Q23 1 25 -4Z" fill="#6f7d8b" stroke="none"/><path d="M-22 -21Q-18 -32 -7 -34" fill="none" stroke="#fff" stroke-linecap="round"/><path d="M-6 -11Q-22 -15 -23 -5Q-23 4 -12 3Q-8 3 -6 0Q-4 3 1 3Q12 4 11 -5Q10 -15 -6 -11Z" fill="#e9e4d2" stroke-width="1.2"/><path d="M-17 -6L-37 -10M-17 -3L-37 -2M-16 0L-34 6M5 -6L23 -10M5 -3L24 -2M4 0L21 6" fill="none" stroke="#fff" stroke-width=".9"/><path d="M-12 -14Q-6 -18 0 -14Q-1 -8 -6 -7Q-11 -8 -12 -14Z" fill="${INK}" stroke="none"/><path d="M-6 -7V-2Q-9 2 -14 0M-6 -2Q-3 2 2 0" fill="none" stroke-width="1.3" stroke-linecap="round"/>${eyeAt(-18,-22,6.5,-1,blink)}${eyeAt(6,-22,6.5,-1,blink||shut)}</g>`
+ }
+ if(kind==='dolphin'){
+  const leap=(a,b,x0,x1,high)=>{const p=(s-a)/(b-a);return (p<=0||p>=1?'':seaPose(x0+(x1-x0)*p,H+34-high*Math.sin(pi*p),45*Math.cos(pi*p),2.1,-1,dolphinArt(0,false)))+splashAt(x1,H,(s-b+.25)/.7)}
+  // The big leap goes over the donkey.
+  if(front)return leap(9.6,11.5,332,58,134)
+  const up=to(3,3.5)-to(8.1,8.6),nod=to(4,4.3)-to(6.6,6.9)
+  return leap(.4,2,440,330,98)+(up>0?seaPose(304,H-4+78*(1-up),62+7*Math.sin(5*s)*nod,2.1,-1,dolphinArt(nod*Math.max(0,Math.sin(14*s)),within(s,7.1,7.8))):'')+leap(12.6,14,34,-90,84)
+ }
+ if(kind==='porpoise'){
+  const roll=(a,b,x0,x1)=>{const p=(s-a)/(b-a);return p<=0||p>=1?'':seaPose(x0+(x1-x0)*p,H+24-30*Math.sin(pi*p),24-60*p,2,-1,porpoiseArt(false))}
+  // Shy: it peeps up on the other side, first half and then whole.
+  if(front){const up=.5*to(6.2,6.7)+.5*to(8,8.4)-to(11.2,11.7);return up>0?seaPose(78,H-6+62*(1-up),-58+5*Math.sin(3*s),2,1,porpoiseArt(within(s,10,10.7))):''}
+  return roll(.4,2.2,408,352)+roll(3,4.8,338,284)+roll(12.4,14.2,50,-30)
+ }
+ if(kind==='beluga'){
+  const up=to(.4,1.5)-to(14.4,15.3),q=(s-5.2)/2.4
+  // A ring of bubbles for the donkey.
+  if(front)return q<=0||q>=1?'':[...Array(9).keys()].map(k=>`<circle cx="${270-30*q+(4+9*q)*Math.cos(k*pi/4.5)}" cy="${H-40-14*q+(4+9*q)*Math.sin(k*pi/4.5)}" r="${1.6+q}" fill="none" stroke="#fff" stroke-width="1.2" opacity="${1-q*q}"/>`).join('')
+  const nod=to(3,3.6)-to(9,9.6),sing=within(s,4.8,6)
+  return seaPose(310,H+44-52*up+1.4*Math.sin(s*1.4),7*Math.sin(1.6*s)*nod,1.9,-1,`<path d="M-17 34Q-21 -2 -9 -14Q2 -25 13 -15Q19 -9 17 -4Q24 -1 20 4Q16 9 17 34Z" fill="#ecf1f3"/><path d="M-9 -8Q-4 -17 4 -18" fill="none" stroke="#b9c8d2"/>${sing?`<ellipse cx="19.500" cy="1.500" rx="1.800" ry="2.200" fill="${INK}"/>`:'<path d="M20.5 1.5Q14 6.500 8 2.500" fill="none"/>'}${eyeAt(8.5,-6,3,1,within(s,11,11.7),1.9)}`)
+ }
+ // A whale is larger than the picture.
+ const pilot=kind==='pilotWhale',skin=pilot?'#465160':'#5f7387',up=to(.4,1.6)-to(11.6,12.8)
+ if(front)return [...Array(16).keys()].map(k=>{const q=(s-2.8-k*.06)/1.15,x0=326+(k*2%3-1)*6,x1=146+k*47%100;return q<=0||q>=1?'':`<ellipse cx="${x0+(x1-x0)*q}" cy="${H-52-(150+k*31%60)*q*(1-q)+8*q}" rx="2.300" ry="3.500" fill="#fff"/>`}).join('')
+ const tail=to(13.4,14)-to(16.8,17.4),blow=(s-2.5)/1.7
+ return (up>0?seaPose(384-14*to(5,8),H+34-54*up+1.2*Math.sin(s*1.2),0,1.8,-1,`<path d="${pilot?'M-6 -10Q-8 -24 -26 -25Q-20 -16 -28 -7Z':'M-26 -7Q-27 -18 -37 -20Q-32 -13 -39 -3Z'}" fill="${skin}"/><path d="${pilot?'M-60 26Q-42 -7 -6 -12Q24 -15 44 -12Q59 -8 58 6Q57 16 50 26Z':'M-60 26Q-42 -8 -4 -13Q34 -13 62 5Q63 14 54 26Z'}" fill="${skin}"/>${pilot?'':`<path d="M60 9Q46 14 30 13L36 26H54Z" fill="#d5dde2" stroke="none"/><path d="M52 12.500V24M45 13.500V24M38 13.500V24" stroke-width=".6"/>`}<path d="${pilot?'M57.5 6Q50 11 41 7':'M61.500 6.500Q48 12 34 8'}" fill="none"/><path d="M4 -9Q20 -12 34 -9" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>${eyeAt(pilot?43:41,0,3.4,1,within(s,10,10.8),1.8)}${blow>0&&blow<1?`<g fill="#fff" stroke="none" opacity="${1-blow*blow}">${[...Array(11).keys()].map(k=>`<ellipse cx="${29+(k-5)*2.6*Math.min(1,blow*2)}" cy="${-15-(30-Math.abs(k-5)*3.4)*Math.sin(Math.min(1,blow*2.2)*1.9)}" rx="1.500" ry="2"/>`).join('')}</g>`:''}`):'')+(tail>0?seaPose(318,H+30-76*tail,12*Math.sin(5*(s-14))*tail,1.7,1,`<path d="M-4 34Q-5 10 -2.5 2Q-15 0 -25 -12Q-8 -14 0 -5Q8 -14 25 -12Q15 0 2.5 2Q5 10 4 34Z" fill="${skin}"/><path d="M-20 -10Q-9 -9 -2 -2M20 -10Q9 -9 2 -2" fill="none" stroke="#fff" stroke-width=".7" opacity=".7"/>`):'')
 }
-// One at a time, with 20 to 45 seconds between them. None in a replay, where the ear has its own bird.
+const inFront=(kind,s,H)=>SEA.includes(kind)?`<clipPath id="aboveRiver"><rect y="-400" width="400" height="${400+H}"/></clipPath><g clip-path="url(#aboveRiver)">${seaAnimal(kind,s,H,true)}</g>`:''
+
+let guest=null,nextGuest=null,lastGuest='',openedAt=null,opening=true,lastPass=0,riverFact=null,mood=CALM,guestAge=-1
+// One at a time: the first 3 to 10 seconds after opening, then 20 to 45 seconds between two. None in a replay, where the ear has its own bird.
 function passing(ms,H,w){
- if(still.matches){guest=null;return ''}
- // And none during a flood notice or when flood information is missing, so that the river never looks calm and safe then.
- if(playback||floodNow().state!=='none'){guest=null;nextGuest=null;return ''}
- const s=ms/1000,at=sun(Date.now())
- const c={H,day:at.day,night:!at.day,fly:!['storm','fog'].includes(w?.kind),month:new Date().getMonth()}
- nextGuest??=s+3
- if(!guest&&s>=nextGuest){
-  const kind=pickAnimal(c)
-  if(kind){guest={kind,from:s,place:bridge,x:[22,322,366][Math.floor(Math.random()*3)]};lastGuest=kind}
-  nextGuest=s+20+25*Math.random()
+ const s=ms/1000
+ mood=CALM;guestAge=-1
+ if(playback){if(openedAt)endGuest();openedAt=null;return ''}
+ // Coming back after a minute, or to another place, is like opening it.
+ if(openedAt===null||ms-lastPass>6e4||openedAt.place!==bridge){openedAt={place:bridge,s};opening=true;endGuest();nextGuest=s+3+7*Math.random();lookForGuests()}
+ lastPass=ms
+ // None during a flood notice or when flood information is missing, so that the river never looks calm and safe then.
+ if(floodNow().state!=='none'){endGuest();return ''}
+ const at=sun(Date.now()),c={H,day:at.day,night:!at.day,fly:!['storm','fog'].includes(w?.kind),month:new Date().getMonth()}
+ if(riverFact&&s-riverFact.at>60)riverFact=null
+ if(!guest&&!riverFact&&s>=nextGuest){
+  const near=seenNear[bridge]
+  // A slow answer may take until the tenth second. After that somebody passes without words.
+  if(near?.found||!near?.waiting||s-openedAt.s>=10){
+   const kind=pickGuest(near?.found,c,opening,lastGuest)
+   if(kind){
+    guest={kind,from:s,x:[22,322,366][Math.floor(Math.random()*3)],words:near?.found?.[kind]?spotted(near.found[kind]):''};lastGuest=kind;opening=false
+    if(EARBIRDS.includes(kind)){species=EARBIRDS.indexOf(kind);variation=Math.floor(Math.random()*3)}
+   }
+   // Nobody to send yet: look again when the answer is there.
+   nextGuest=s+(!kind&&opening&&near?.waiting?1:20+25*Math.random());lookForGuests()
+  }
+ }
+ if(riverFact){
+  // It waits while something is over the picture, and starts again if it was covered. It counts only when it was shown to its end.
+  const saved=disk.get('riverFact',0),turn=Number.isSafeInteger(saved)&&saved>=0?saved%RIVER_FACTS.length:0
+  riverFact.time=captionClear()?riverFact.time+Math.min(1,s-riverFact.at):-.7;riverFact.at=s
+  riverFact.words=riverFact.time>=0?RIVER_FACTS[turn]:null
+  if(riverFact.time>=9){riverFact=null;disk.set('riverFact',(turn+1)%RIVER_FACTS.length);nextGuest=s+20+25*Math.random()}
  }
  if(!guest)return ''
- const u=(s-guest.from)/ANIMALS[guest.kind].time
- if(u>=1||guest.place!==bridge){guest=null;nextGuest=s+20+25*Math.random();return ''}
- return ANIMALS[guest.kind].draw(u,s-guest.from,{...c,x:guest.x})
+ let age=s-guest.from
+ if(age>=ANIMALS[guest.kind].time){
+  const rare=SEA.includes(guest.kind);endGuest();nextGuest=s+20+25*Math.random()
+  // In turn, so that none comes back until all were shown.
+  if(rare&&RIVER_FACTS.length){riverFact={time:-.7,at:s,words:null}}
+  return ''
+ }
+ // With Reduce Motion a guest is one still picture.
+ const real=age;if(still.matches)age=poseOf(guest.kind)
+ guestAge=real
+ if(EARBIRDS.includes(guest.kind))visit=age
+ else if(SEA.includes(guest.kind)){mood=still.matches?joyAt(guest.kind):moodAt(guest.kind,age);if(mood.shake>=0)shake=mood.shake;else shake=-1}
+ return ANIMALS[guest.kind].draw(age/ANIMALS[guest.kind].time,age,{...c,x:guest.x})
 }
+// The words under the picture can be read: nothing is over them, and they are on the screen.
+function captionClear(){
+ if(document.hidden||document.querySelector('dialog[open],#welcome:not([hidden])'))return false
+ const r=$id('bridgeHero').getBoundingClientRect()
+ return r.height>0&&r.bottom<=innerHeight+4&&r.bottom>=48
+}
+function endGuest(){if(riverFact){riverFact.time=-.7;riverFact.words=null}if(guest){guest=null;visit=shake=-1}}

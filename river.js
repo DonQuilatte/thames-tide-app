@@ -145,11 +145,19 @@ ${face}
 <g transform="translate(4 -19) scale(1 ${1-flight+flight*flap})"><path d="M3 2Q-8 ${-6-18*flight} -27 ${6-37*flight}L-24 ${7-32*flight}L-29 ${9-29*flight}Q-3 10 3 2"/><path d="M-6 -1L-14 3M-3 1L-11 5" stroke="white" stroke-width="1.6"/></g></g></g>`
 }
 
+// Its eye follows a sea animal, and in surprise the winking one opens too.
+function gaze(){
+ const {look,lookUp,wide}=mood
+ if(!wide&&!look&&!lookUp)return ''
+ const pupil=(x,y,r,far)=>`<g transform="translate(${x+far*look} ${y-far*lookUp})"><circle r="${r}" fill="#090909"/><circle cx="${-r*.36}" cy="${-r*.28}" r="${r*.22}" fill="white"/><circle cx="${r*.4}" cy="${r*.28}" r="${r*.13}" fill="white"/></g>`
+ return `<circle cx="862" cy="658" r="42" fill="white"/>${pupil(858,657,28+8*wide,20)}`+(wide>.05?`<g transform="rotate(-12 640 728)"><ellipse cx="640" cy="732" rx="74" ry="50" fill="#090909"/><g transform="translate(638 728) scale(1 ${wide})"><circle r="45" fill="white"/>${pupil(0,0,29,12)}</g></g>`:'')
+}
+
 let ears={},flow=0,shake=-1,position=96
 function river(t,r){
 const show=196-154*r,w=302-86*r,x=116,y=w-show,
 pulse=d=>d<0||d>.26?0:d<.09?d/.09:d<.14?1:(.26-d)/.12,
-b=shake>=0?Math.max(pulse(shake-1.52),pulse(shake-3.36)):pulse(t%3.7-.8)
+b=mood.shut>0?mood.shut:mood.hush>=.5?0:shake>=0?Math.max(pulse(shake-1.52),pulse(shake-3.36)):pulse(t%3.7-.8)
 let wave='M-10 0',ripples=''
 for(let i=-10;i<=610;i+=4)wave+=' L'+i+' '+(2.5*Math.sin((i-flow)*.035)+.85*Math.sin((i-flow)*.067)).toFixed(2)
 for(let [i,j,l] of [[12,12,67],[156,22,44],[231,8,58],[335,16,94],[485,28,46],[538,10,50]]){
@@ -157,7 +165,8 @@ const u=((i+flow)%600+600)%600
 ripples+='<path transform="translate('+u+' '+j+')" d="M0 0 Q'+l*.4+' -2 '+l+' 0 Q'+l*.7+' 1.8 0 0"/>'
 }
 let q=shake-.48,flick=q<0||q>.84?0:13*Math.sin(17*q)*Math.exp(-3.7*q)
-let a=2.8*Math.sin(t*2.1)+1.2*Math.sin(t*4.1)+twitch(t,5.4,2)*.72+flick,c=2.6*Math.sin(t*1.8)+1.3*Math.sin(t*3.1)-flick*.22+(visit>=0?6*weight(visit):twitch(t,4.7,.8))
+const idle=1-mood.hush
+let a=idle*(2.8*Math.sin(t*2.1)+1.2*Math.sin(t*4.1)+twitch(t,5.4,2)*.72)+flick+(mood.ears>0?34:18)*mood.ears+16*mood.wiggle,c=idle*(2.6*Math.sin(t*1.8)+1.3*Math.sin(t*3.1))-flick*.22+(visit>=0?6*weight(visit):idle*twitch(t,4.7,.8))-14*mood.wiggle+24*Math.max(0,-mood.ears)+mood.wave
 let drops=''
 for(let [delay,vx,vy,sz] of [[.58,167,220,3.1],[.65,112,287,2.5],[.73,193,146,2],[.81,77,200,2.4]]){
 let u=shake-delay
@@ -165,7 +174,7 @@ if(u>=0&&u<1){
 let X=150-vx*.38*u,Y=116-vy*u+530*u*u
 if(Y<show){Y+=y+74;drops+='<ellipse cx="'+X+'" cy="'+Y+'" rx="'+sz+'" ry="'+sz*1.55+'" transform="rotate('+Math.atan2(vx,974*u-vy)*57.296+' '+X+' '+Y+')" fill="#090909"/>'
 }}}
-ears={left:`rotate(${a} 522 575)`,right:`translate(848 450) scale(1 ${1-.112*weight(visit)}) rotate(${c}) translate(-848 -450)`}
-return `<g transform="translate(${x} ${y+74}) scale(.23923445)"><g id="donHere"></g>${b>0?`<g transform="rotate(-12 869 659)" fill="#090909"><clipPath id="lid"><ellipse cx="869" cy="659" rx="61" ry="67"/></clipPath><g clip-path="url(#lid)"><path d="M790 555H945V${589+91*b} Q869 ${589+68*b} 790 ${589+91*b}Z M790 750H945V${733-55*b} Q869 ${733-78*b} 790 ${733-55*b}Z"/></g><path opacity="${b*b}" fill="white" d="M819 677 Q853 629 919 675 Q870 654 819 677Z"/></g>`:''}</g>${drops}${visitor(visit,c,y+74,w+74)}
+ears={left:`rotate(${a} 522 575)`,right:`translate(848 450) scale(1 ${1-.112*weight(visit)+.13*mood.ears}) rotate(${c}) translate(-848 -450)`}
+return `<g transform="translate(${x+mood.x} ${y+74+mood.y}) scale(.23923445) rotate(${mood.tilt+4*mood.wiggle} 755 980)"><g id="donHere"></g>${gaze()}${b>0?`<g transform="rotate(-12 869 659)" fill="#090909"><clipPath id="lid"><ellipse cx="869" cy="659" rx="61" ry="67"/></clipPath><g clip-path="url(#lid)"><path d="M790 555H945V${589+91*b} Q869 ${589+68*b} 790 ${589+91*b}Z M790 750H945V${733-55*b} Q869 ${733-78*b} 790 ${733-55*b}Z"/></g><path opacity="${b*b}" fill="white" d="M819 677 Q853 629 919 675 Q870 654 819 677Z"/></g>`:''}</g>${drops}${visitor(visit,c,y+74,w+74)}
 <g transform="translate(0 ${w+74})"><path fill="#080808" d="${wave} V450H-10Z"/><g fill="white">${ripples}</g></g>${splash(visit,w+74)}`}
 const fmt=o=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',...o}),clock=fmt({hour:'2-digit',minute:'2-digit'}),day=fmt({day:'numeric',month:'short',year:'numeric'})

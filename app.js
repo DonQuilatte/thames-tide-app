@@ -179,3 +179,21 @@ function start(){const target=Number(new URLSearchParams(location.search).get("p
   setInterval(()=>{if(document.visibilityState==="visible"){draw();say()}},6e4);
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+
+// Each entry keeps the short caption visible with its original reference one tap away.
+function riverCredits(){
+  const text=(tag,words)=>{const node=document.createElement(tag);node.textContent=words;return node}
+  function source({label,url}){
+    const a=text('a',label)
+    a.href=url;a.target='_blank';a.rel='noopener';a.className='line'
+    return a
+  }
+  for(const fact of RIVER_DATA.facts){
+    const row=document.createElement('details'),caption=document.createElement('summary')
+    caption.append(text('b',fact.title),text('span',fact.line))
+    row.append(caption,text('p',fact.note),source(fact.source))
+    $id('factCredits').append(row)
+  }
+  for(const note of RIVER_DATA.method)$id('floodCredits').append(text('p',note))
+  for(const entry of RIVER_DATA.mapSources)$id('floodCredits').append(source(entry))
+}

@@ -158,7 +158,7 @@ function tellBird(){
  const line=$id('birdLine');line.hidden=guestBird<0;line.replaceChildren()
  if(guestBird<0)return
  const name=kinds[guestBird].toLowerCase()
- line.append(real?.day?Object.assign(make('a','Real '+name+' last seen '+longDay(real.day,{day:'numeric',month:'short',year:'numeric'})+', within '+real.within+' km'),{href:'https://www.inaturalist.org/observations/'+real.id,target:'_blank',rel:'noopener'})
+ line.append(real?.day?Object.assign(make('a','A real '+name+' was spotted '+ago(real.day)+', within '+real.within+' km'),{href:'https://www.inaturalist.org/observations/'+real.id,target:'_blank',rel:'noopener'})
   :make('span',real?.waiting||!real?'Looking for the last real '+name+'…':real.unknown?'Real '+name+' sightings could not be checked':'No confirmed '+name+' sighting within '+real.within+' km'),
   make('span','The bird in the replay is a drawing, not a sighting','soft'))
 }
