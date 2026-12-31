@@ -1,4 +1,4 @@
-// What is behind the donkey: the weather of the hour, the landmarks of each bridge, and animals that pass now and then.
+// What is behind the donkey: the weather of the hour, the landmarks of each place, and animals that pass now and then.
 // Everything stands on the horizon: y is 0 there and negative above it.
 
 // ---- Weather. The code is the WMO code that Open-Meteo gives for the hour.
@@ -72,7 +72,28 @@ function suspension(a,b,top,deck,end){
 }
 const trees=(x0,x1,h)=>{let d='';for(let x=x0,k=0;x<x1;x+=11,k++)d+=`<ellipse cx="${x}" cy="${-h*.45}" rx="${9+k%3}" ry="${h*(.55+(k*37%5)*.09)}"/>`;return `<g opacity=".6">${d}</g>`}
 const lamps=(xs,y)=>`<g class="lit" fill="#ffd38a">${xs.map(x=>`<circle cx="${x}" cy="${y}" r="1.5"/>`).join('')}</g>`
+const landFill=(d,o=1)=>`<path d="${d}"${o<1?` opacity="${o}"`:''}/>`,landLine=(d,w)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}"/>`
+const beacons=at=>`<g class="lit" fill="#ff8a70">${at.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join('')}</g>`
+const landSpan=(a,b,step)=>Array.from({length:Math.ceil((b-a)/step)},(_,i)=>a+i*step)
+// A quay crane with its boom up over the water.
+const crane=(x,h)=>landFill(`M${x-9} 4L${x-7} ${-h*.62}h3L${x-5} 4ZM${x+7} 4L${x+5} ${-h*.62}h3L${x+11} 4ZM${x-15} ${-h*.62}h34v4h-34Z`)+landLine(`M${x-4} ${-h*.62}L${x+1} ${-h}L${x+7} ${-h*.62}M${x+1} ${-h}L${x+31} ${-h*.7}M${x+6} ${-h*.6}L${x+34} ${-h*.72}`,1.8)
 const LANDMARKS={
+ // Pairs of ornate towers with straight stays.
+ 'Albert Bridge':()=>trees(-5,410,16)+[72,330].map(x=>landLine(`M${x} -56L${x-78} -14M${x} -50L${x-52} -14M${x} -44L${x-28} -14M${x} -56L${x+112} -14M${x} -50L${x+74} -14M${x} -44L${x+36} -14`,1.3)+landFill(`M${x-7} 5V-48h4V5ZM${x+3} 5V-48h4V5ZM${x-8} -50h16v3h-16ZM${x-6} -50l3 -10 3 10ZM${x} -50l3 -10 3 10ZM${x-6} -32h12v3h-12Z`)).join('')+landFill('M-10 -14H410v4H-10Z')+lamps([20,46,98,124,150,176,202,228,254,280,306,356,382],-16),
+ // The hoods of the Thames Barrier.
+ 'North Woolwich':()=>landFill('M-10 4V-9H60V-14H92V-8H410V4Z',.55)+[[28,.8],[86,1],[300,1],[366,.8]].map(([x,s])=>landFill(`M${x-20*s} 4V${-10*s}H${x+20*s}V4ZM${x-16*s} ${-10*s}Q${x-16*s} ${-44*s} ${x+6*s} ${-46*s}Q${x+15*s} ${-30*s} ${x+16*s} ${-10*s}Z`)).join('')+lamps([28,86,300,366],-6),
+ // The Queen Elizabeth II Bridge down the river.
+ 'Erith':()=>landFill('M-10 4V-8H110V-12H146V4ZM330 4V-10H410V4Z',.55)+[250,330].map(x=>landFill(`M${x-2} 4L${x-1.5} -72h3L${x+2} 4Z`)+landLine([8,16,24,32,40].map(d=>`M${x} ${-74+d*.5}L${x-d} -28M${x} ${-74+d*.5}L${x+d} -28`).join(''),.8)).join('')+landFill('M150 -8Q220 -29 290 -29Q360 -29 410 -14v3Q360 -26 290 -26Q220 -26 150 -5Z')+[176,200,224,356,380].map(x=>landFill(`M${x} 4V-20h2.5V4Z`)).join('')+beacons([[250,-73],[330,-73]]),
+ // The Water Gate of the fort, and the cranes of the port.
+ 'Tilbury':()=>landFill('M-10 4V-9H200V4Z',.7)+landFill('M52 4V-26h44V4ZM58 -26h32v-4h-32ZM62 -30v-14h24v14ZM60 -44h28l-14 -9ZM50 -26h48v2h-48Z')+crane(270,62)+crane(322,70)+crane(374,58)+beacons([[271,-63],[323,-71]])+lamps([20,118,150,182],-11),
+ // The spire of St George's, and the Town Pier.
+ 'Gravesend':()=>landFill('M-10 4V-14H22V-20H44V-12H84V-18H112V-13H250V-19H272V-12H410V4Z',.7)+landFill('M330 4V-40h14V4ZM329 -40h16l-6 -8 -2 -34 -2 34ZM344 4V-20h34V4ZM344 -20h34l-6 -9h-28Z')+landFill('M20 -4H128v3H20ZM30 -4V-20h70v16ZM26 -20h78l-10 -9h-58ZM60 -29h10v-8l-5 -5 -5 5Z')+[24,44,64,84,104,122].map(x=>landFill(`M${x} 6V-4h2V6Z`)).join('')+lamps([34,50,66,82,98,348,366],-12),
+ // The great cranes of London Gateway, and storage tanks.
+ 'Coryton':()=>landFill('M-10 4V-7H410V4Z',.6)+landFill('M14 4V-20Q34 -26 54 -20V4ZM60 4V-16Q76 -21 92 -16V4ZM98 4V-20Q114 -25 130 -20V4Z',.8)+crane(256,72)+crane(304,78)+crane(352,72)+crane(398,66)+beacons([[257,-73],[305,-79],[353,-73]])+lamps([24,44,76,114,180,210],-9),
+ // The long pier.
+ 'Southend-on-Sea':()=>landFill('M-10 4V-6Q40 -16 100 -10V4Z',.6)+landFill('M60 -13H410v3H60ZM330 -13v-15h34v15ZM326 -28h42l-8 -7h-26ZM374 -13v-10h24v10ZM304 -13v-22h7v22ZM302 -35h11l-5.5 -7Z')+landSpan(66,410,12).map(x=>landFill(`M${x} 5V-11h1.6V5Z`)).join('')+lamps([84,120,156,192,228,264,300,338,354,386],-16),
+ // The fort at Garrison Point, and the masts of the wreck off the town.
+ 'Sheerness':()=>landFill('M-10 4V-8H40V4Z',.6)+landFill('M24 4V-26H122V4ZM20 -26H126v-4H20ZM96 -30h12v-20h-12ZM94 -50h16v-3h-16Z')+[[300,40],[330,48],[362,36]].map(([x,h])=>landLine(`M${x} 5L${x+3} ${-h}M${x-5} ${-h*.62}L${x+10} ${-h*.66}`,1.8)).join('')+lamps([36,52,68,84,112],-14)+beacons([[102,-54]]),
  // The bridge's towers with their small domes, and the old Harrods Depository on the Barnes bank.
  'Hammersmith Bridge':()=>{
   const tower=x=>`<path d="M${x-8} 5V-48h3v-6h10v6h3V5h-5V-13h-6V5Z"/><path d="M${x-6} -54q0 -6 6 -9q6 3 6 9Z"/><path d="M${x-.7} -70h1.4v8h-1.4Z"/>`
@@ -101,14 +122,14 @@ function landmarks(z,H,w){
 }
 
 // ---- Animals. Kinds that live on this part of the river, at a fitting season and time of day. They are drawings, not sightings.
-const WEST=['Hammersmith Bridge','Kew Bridge'],LEAFY=[...WEST,'Chelsea Bridge']
+const LEAFY=['Hammersmith Bridge','Kew Bridge','Chelsea Bridge','Albert Bridge'],ESTUARY=['Tilbury','Gravesend','Coryton','Southend-on-Sea','Sheerness']
 const flap=(s,f)=>Math.sin(s*f)
 const ANIMALS={
  swan:{time:22,when:c=>c.day&&LEAFY.includes(bridge),draw:(u,s,c)=>swim(u,c,1,`<g fill="#fff" stroke="#080808" stroke-width="1.1"><path d="M-20 3Q-25 -9 -15 -8Q-4 -17 9 -8Q13 -5 11 3Z"/><path d="M8 -2Q17 -8 11 -18Q8 -27 15 -28Q21 -27 20 -22Q16 -24 15.500 -20Q21 -8 13 3Z"/></g><path d="M19.500 -24.500L26 -21L20 -21Z" fill="#ff9d47"/><path d="M-13 -5Q-3 -12 7 -5" stroke="#080808" stroke-width=".7" fill="none"/>`)},
- mallards:{time:20,when:c=>c.day,draw:(u,s,c)=>swim(u,c,-1,[0,27].map((x,i)=>`<g transform="translate(${-x} ${Math.sin(s*2+i)*.6})"><path d="M-12 3Q-17 -5 -11 -4Q-2 -9 6 -3L8 3Z" fill="${i?'#80664a':'#b9bcb8'}" stroke="#080808" stroke-width=".9"/><path d="M5 -1Q3 -11 9 -12Q14 -11 12 -5L9 1Z" fill="${i?'#80664a':'#1f5a48'}" stroke="#080808" stroke-width=".9"/><path d="M12.500 -8.500l6 1.500l-6 1Z" fill="#e2ad43"/></g>`).join(''))},
+ mallards:{time:20,when:c=>c.day&&!ESTUARY.includes(bridge),draw:(u,s,c)=>swim(u,c,-1,[0,27].map((x,i)=>`<g transform="translate(${-x} ${Math.sin(s*2+i)*.6})"><path d="M-12 3Q-17 -5 -11 -4Q-2 -9 6 -3L8 3Z" fill="${i?'#80664a':'#b9bcb8'}" stroke="#080808" stroke-width=".9"/><path d="M5 -1Q3 -11 9 -12Q14 -11 12 -5L9 1Z" fill="${i?'#80664a':'#1f5a48'}" stroke="#080808" stroke-width=".9"/><path d="M12.500 -8.500l6 1.500l-6 1Z" fill="#e2ad43"/></g>`).join(''))},
  // It swims low, dives, and comes up farther on.
  cormorant:{time:19,when:c=>c.day,draw:(u,s,c)=>{const down=u>.36&&u<.62,sink=Math.max(clamp(1-Math.abs(u-.36)/.025),clamp(1-Math.abs(u-.62)/.025));return down?'':swim(.15+u*.7,c,1,`<g transform="translate(0 ${sink*20}) rotate(${u<.4?sink*30:0})" fill="#080808"><path d="M-17 1Q-8 -6 6 -3L9 4H-14Z"/><path d="M4 0Q12 -5 9 -14Q8 -20 13 -20L22 -21L15 -16Q14 -8 11 3Z"/><circle cx="13" cy="-18" r="1" fill="#ffbc69"/></g>`)}},
- seal:{time:15,when:()=>true,rare:true,draw:(u,s,c)=>{const up=clamp(Math.min(u,1-u)*7);return `<g transform="translate(${c.x} ${c.H+20-29*up+Math.sin(s*1.6)*.8})"><path d="M-12 14Q-13 -10 1 -11Q13 -10 13 1Q13 7 11 14Z" fill="${c.night?'#4b566b':'#3c444b'}" stroke="#080808" stroke-width="1"/><g transform="translate(${3*Math.sin(s*.7)} 0)"><circle cx="-1" cy="-3" r="1.500"/><circle cx="7" cy="-3" r="1.500"/><ellipse cx="3.500" cy="1.500" rx="2.200" ry="1.400"/><path d="M0 3l-8 1M0 4.500l-7 3M7 3l7 1M7 4.500l6 3" stroke="#e6e8e6" stroke-width=".5"/></g></g>`}},
+ seal:{time:15,when:()=>true,rare:()=>!ESTUARY.includes(bridge),draw:(u,s,c)=>{const up=clamp(Math.min(u,1-u)*7);return `<g transform="translate(${c.x} ${c.H+20-29*up+Math.sin(s*1.6)*.8})"><path d="M-12 14Q-13 -10 1 -11Q13 -10 13 1Q13 7 11 14Z" fill="${c.night?'#4b566b':'#3c444b'}" stroke="#080808" stroke-width="1"/><g transform="translate(${3*Math.sin(s*.7)} 0)"><circle cx="-1" cy="-3" r="1.500"/><circle cx="7" cy="-3" r="1.500"/><ellipse cx="3.500" cy="1.500" rx="2.200" ry="1.400"/><path d="M0 3l-8 1M0 4.500l-7 3M7 3l7 1M7 4.500l6 3" stroke="#e6e8e6" stroke-width=".5"/></g></g>`}},
  heron:{time:15,when:c=>c.day&&c.fly&&LEAFY.includes(bridge),draw:(u,s,c)=>{const f=flap(s,5.200);return cross(u,c,-1,188+6*Math.sin(s*.8),`<path d="M-14 1L-36 4" stroke="#080808" stroke-width="1.500"/><path d="M-15 1Q-2 -6 12 -2Q20 -9 24 -5L38 -3L23 -1Q17 2 12 3Q-2 7 -15 1Z" fill="#7d8c97" stroke="#080808" stroke-width=".9"/><path d="M8 -2Q-2 ${-22*f-4} -16 ${-27*f}Q-20 ${-10*f} -9 1Z" fill="#59666f" stroke="#080808" stroke-width=".9"/>`,.95)}},
  parakeets:{time:8,when:c=>c.day&&c.fly&&LEAFY.includes(bridge),draw:(u,s,c)=>cross(u,c,1,192,[[0,0],[-34,-13],[-58,8]].map(([x,y],i)=>`<g transform="translate(${x} ${y+3*Math.sin(s*3+i*2)})"><path d="M-26 1L-4 -3Q6 -7 9 -1Q5 4 -5 3Z" fill="#5da347" stroke="#080808" stroke-width=".7"/><path d="M8 -4q5 1 2 5l-3 -1Z" fill="#d8503f"/><path d="M3 -1Q-3 ${-13*flap(s+i*.4,24)} -11 ${-15*flap(s+i*.4,24)}L-6 1Z" fill="#3e7a35"/></g>`).join(''),.85)},
  geese:{time:17,when:c=>c.day&&c.fly,draw:(u,s,c)=>cross(u,c,-1,184,[[0,0],[-24,-9],[-24,10],[-48,-17],[-48,19]].map(([x,y],i)=>{const f=flap(s+i*.23,9);return `<g transform="translate(${x} ${y}) scale(.62)" fill="#080808"><path d="M-16 1Q-4 -6 8 -2L23 -5Q28 -5 28 -2L20 0L8 3Q-6 6 -16 1Z"/><path d="M5 -1Q-2 ${-15*f} -11 ${-20*f}L-7 1Z"/><path d="M22 -3l2 3" stroke="#fff" stroke-width="1.600"/></g>`}).join(''),1)},
@@ -120,7 +141,7 @@ const swim=(u,c,way,art)=>`<g transform="translate(${way>0?-60+520*u:460-520*u} 
 const cross=(u,c,way,y,art,size)=>`<g transform="translate(${way>0?-50+540*u:450-540*u} ${y}) scale(${way*size} ${size})">${art}</g>`
 let guest=null,nextGuest=null,lastGuest=''
 function pickAnimal(c){
- const fit=Object.keys(ANIMALS).filter(k=>k!==lastGuest&&ANIMALS[k].when(c)&&(!ANIMALS[k].rare||Math.random()<.35))
+ const fit=Object.keys(ANIMALS).filter(k=>k!==lastGuest&&ANIMALS[k].when(c)&&(!ANIMALS[k].rare?.()||Math.random()<.35))
  return fit[Math.floor(Math.random()*fit.length)]
 }
 // One at a time, with 20 to 45 seconds between them. None in a replay, where the ear has its own bird.

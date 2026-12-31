@@ -7,7 +7,8 @@ const claude={ask:async()=>{throw new Error("no text")}};
 const disk={get(k,d){try{return JSON.parse(localStorage.getItem("tide."+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("tide."+k,JSON.stringify(v))}catch{}}};
 const kept=disk.get("kept",{}),storage={get:(k,d)=>kept[k]??d,set:(k,v)=>{kept[k]=v;disk.set("kept",kept)},remove:k=>{delete kept[k]}};
 var VIEW={phase:0,yaw:0};
-const BRIDGES=[["Hammersmith Bridge","Hammersmith"],["Kew Bridge","Kew"],["Chelsea Bridge","Chelsea"],["London Bridge","London Bridge"]];
+const BRIDGES=[["Hammersmith Bridge","Hammersmith"],["Kew Bridge","Kew"],["Chelsea Bridge","Chelsea"],["London Bridge","London Bridge"],
+  ["Albert Bridge","Albert Bridge"],["North Woolwich","North Woolwich"],["Erith","Erith"],["Tilbury","Tilbury"],["Gravesend","Gravesend"],["Coryton","Coryton"],["Southend-on-Sea","Southend-on-Sea"],["Sheerness","Sheerness"]];
 const states=disk.get("states",{});
 let bridge=disk.get("bridge","Hammersmith Bridge"),crime=disk.get("crime",false),wild=disk.get("wild",false),screen=null,scale=1,loading=0,fix=disk.get("fix",null),problem="";
 if(!BRIDGES.some(b=>b[0]===bridge))bridge=BRIDGES[0][0];
@@ -15,10 +16,11 @@ const fresh=f=>f&&Date.now()-(TIDE_EPOCH+f.at*HOUR)<5*24*HOUR?f:null;
 const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent),phoneApple=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,android=/Android/.test(navigator.userAgent);
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 // What the iPhone's drawing code asks of an app: a place, a size, a time and what is known. `name` is the screen: null, "tides" or "near".
-const idOf=name=>phone.PLACES[name].id;
+const idOf=name=>phone.PLACES[name].id,mapped=name=>phone.kit.mapped(idOf(name));
 function contextFor(name,now=Date.now()){
-  const family=name==="tides"?"large":"extraLarge",d=states[bridge]?.d??null;
-  return {state:{d,view:name?{name,spot:idOf(bridge)+family,at:now}:null,seen:!!kept.creditSeen},family,width:342,height:name==="tides"?290:554,now,locale:"en-GB",timeZone:"Europe/London",
+  // Without a map there is little on Nearby, so its picture is shorter, as in the app.
+  const short=name==="near"&&!mapped(bridge),family=name==="tides"||short?"large":"extraLarge",d=states[bridge]?.d??null;
+  return {state:{d,view:name?{name,spot:idOf(bridge)+family,at:now}:null,seen:!!kept.creditSeen},family,width:342,height:name==="tides"?290:short?358:554,now,locale:"en-GB",timeZone:"Europe/London",
     units:{temperature:"celsius",system:"uk",hours:24},settings:{option:bridge+(crime&&wild?" · Both":crime?" · Crime":wild?" · Wildlife":"")}};
 }
 const context=()=>contextFor(screen);
@@ -53,13 +55,14 @@ function draw(){
   el.setAttribute("aria-label",drawing.args[0].label);
   el.style.width=w*scale+"px";el.style.height=h*scale+"px";
   // The height and the place are in the scene, so the picture under it starts at its map. A replay shows only the map.
-  const river=$id("river"),top=screen?0:map.y;
-  river.style.marginTop=-top*scale+"px";river.style.width=w*scale+"px";river.style.height=(playback?map.y+map.h:h)*scale+"px";
+  const river=$id("river"),top=screen?0:map?.y??94;
+  river.style.marginTop=-top*scale+"px";river.style.width=w*scale+"px";river.style.height=(playback?(map?map.y+map.h:top):h)*scale+"px";
   const pane=$id("map");Object.assign(pane.style,{left:map?map.x*scale+"px":0,top:map?map.y*scale+"px":0,width:map?map.w*scale+"px":0,height:map?map.h*scale+"px":0});pane.hidden=!map;
   river.classList.toggle("near",near);$id("zoomPill").hidden=$id("expand").hidden=!map;
   if(map){$id("zoomPill").style.top=(map.y+(map.y<60?14:6))*scale+"px";$id("expand").style.top=(map.y+map.h)*scale-52+"px"}
   if(toldScreen!==screen+bridge){toldScreen=screen+bridge;pagePane.reset()}
-  if(map)pagePane.show(model,map,scale,ms);
+  $id("chartClip").hidden=!!playback&&!map;
+  if(map)pagePane.show(model,map,scale,ms);else{pagePane.model=pagePane.box=null;pagePane.key="";pagePane.crews=null}
   putTaps(root,ctx,map);
   if(atlas.open)drawAtlas();
 }
@@ -71,7 +74,7 @@ function putTaps(root,ctx,map){
   });
   const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
   const names={"Weather source":"Conditions, details","Wildlife source":"Wildlife sightings, details","Crime data source":"Crime reports, details"};
-  const shown=screen?nodes:[{label:"Nearby",x:8,y:map.y,width:78,height:44,act:()=>go("near")}];
+  const shown=screen||!map?nodes.filter(n=>screen||n.y+n.height>94):[{label:"Nearby",x:8,y:map.y,width:78,height:44,act:()=>go("near")}];
   box.replaceChildren(...shown.map(n=>{
     const act=n.act??ACTS[n.label],t=document.createElement(act?"button":"a");
     if(act)t.onclick=act;else{t.href=elsewhere(n.url);t.target="_blank";t.rel="noopener"}
@@ -105,10 +108,21 @@ async function readGauge(){
 }
 function choose(name){
   if(playback)endDay();
-  bridge=name;for(const p of PICKERS)$id(p).value=name;disk.set("bridge",name);
+  bridge=name;aboutPlace();for(const p of PICKERS)$id(p).value=name;disk.set("bridge",name);
   draw();load();
 }
-const PICKERS=["location","place"];
+const PICKERS=["location","place"],SHARED="https://donquilatte.github.io/thames-tide-app/";
+// What Settings says about a place with a river map, and about one without.
+function aboutPlace(){
+  const map=mapped(bridge);
+  $id("placeFoot").textContent=map?"The tide and the map are for this place.":"The tides, weather and flood notices are for this place. It has no river map yet.";
+  $id("layers").disabled=!map;
+  $id("layersFoot").textContent=map?"Tap a marker for details. Drag the map to move it, pinch to zoom, or tap it to fill the screen.":"These show only at places with a river map.";
+  $id("eventsFoot").textContent=map?"Listed on Nearby. The map marks the next confirmed one that passes this place, up to 60 days ahead.":"Listed on Nearby.";
+}
+// How this browser keeps a page as an app. None of them makes a widget from a page.
+const agent=navigator.userAgent,macSafari=/Macintosh/.test(agent)&&!phoneApple&&/Version\/(\d+)[^ ]* Safari\//.test(agent)&&!/Chrome|Chromium|Edg|OPR/.test(agent);
+const KEEP=phoneApple?"ios":android?"android":macSafari?"dock":/Edg\//.test(agent)?"edge":/Chrome\//.test(agent)?"chrome":"other";
 // Settings, with the credits and the licence as pages inside it.
 function openSettings(page="settings"){
   for(const name of ["settings","credits","licence"])$id(name+"Page").hidden=name!==page;
@@ -130,24 +144,32 @@ function welcome(begin){
   $id("agree").onclick=()=>{disk.set("agreed",AGREE_TO);rest.forEach(e=>e.inert=false);box.remove();scrollTo(0,0);begin()};
 }
 let installPrompt=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$id("how").textContent="Add it";});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$id("how").textContent="Add it";$id("addNow").hidden=false;});
 function start(){const target=Number(new URLSearchParams(location.search).get("place"));if(location.search.includes("place=")&&BRIDGES[target])bridge=BRIDGES[target][0];
-  for(const p of PICKERS){$id(p).append(...BRIDGES.map(([name,label])=>new Option(p==="place"?name:label,name)));$id(p).value=bridge;$id(p).onchange=e=>{choose(e.target.value);scrollTo(0,0)}}
-  $id("options").onclick=()=>openSettings();$id("credits").onclick=()=>openSettings("credits");$id("licence").onclick=()=>openSettings("licence");$id("creditsBack").onclick=()=>openSettings();
+  for(const p of PICKERS){for(const [title,has] of [["With a river map",true],["Tides only",false]]){const g=Object.assign(document.createElement("optgroup"),{label:title});g.append(...BRIDGES.filter(b=>mapped(b[0])===has).map(([name,label])=>new Option(p==="place"?name:label,name)));$id(p).append(g)}$id(p).value=bridge;$id(p).onchange=e=>{choose(e.target.value);scrollTo(0,0)}}
+  // The device's own share sheet. A browser without one copies the link.
+  $id("share").onclick=async()=>{
+    const say=text=>{const el=$id("share").lastElementChild;el.textContent=text;setTimeout(()=>{el.textContent="Share with a friend"},4000)};
+    if(navigator.share)try{return await navigator.share({title:"Tidal Affairs",text:"Tide times for the Thames, with a donkey.",url:SHARED})}catch(e){if(e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(SHARED);say("Link copied")}catch{say(SHARED.replace("https://",""))}
+  };
+  $id("options").onclick=()=>openSettings();$id("credits").onclick=()=>openSettings("credits");$id("licence").onclick=$id("terms2").onclick=()=>openSettings("licence");aboutPlace();$id("creditsBack").onclick=()=>openSettings();
   $id("crime").checked=crime;$id("wild").checked=wild;
   $id("crime").onchange=e=>{crime=e.target.checked;disk.set("crime",crime);load()};
   $id("wild").onchange=e=>{wild=e.target.checked;disk.set("wild",wild);load()};
-  $id("ios").hidden=!phoneApple;$id("android").hidden=!android;$id("desk").hidden=phoneApple||android;
+  for(const kind of ["ios","android","dock","edge","chrome","other"])$id(kind).hidden=kind!==KEEP;
+  // Safari has had Add to Dock since version 17.
+  $id("oldSafari").hidden=!(macSafari&&Number(agent.match(/Version\/(\d+)/)[1])<17);
   $id("done").onclick=()=>$id("more").close();
   $id("add").hidden=installed()||!(phoneApple||android)||disk.get("later",0)>Date.now()-30*24*HOUR;
   $id("later").onclick=()=>{disk.set("later",Date.now());$id("add").hidden=true};
-  // Only Chrome on Android lets a page ask to be added. An iPhone never does, so it gets the steps.
-  const install=$id("install"),safari=/Safari\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|GSA\//.test(navigator.userAgent);
-  $id("notSafari").hidden=$id("copyLink").hidden=!phoneApple||safari;
-  $id("howMore").hidden=installed();
-  $id("howMore").onclick=$id("how").onclick=async()=>{$id("more").close();if(!installPrompt)return install.showModal();installPrompt.prompt();const r=await installPrompt.userChoice;installPrompt=null;if(r.outcome==="accepted")$id("add").hidden=true};
-  $id("gotIt").onclick=()=>install.close();
-  install.onclick=e=>{if(e.target===install)install.close()};
+  // Chrome and Edge let a page ask to be added. Safari never does, so it gets the steps.
+  const safari=/Safari\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo|GSA\//.test(navigator.userAgent);
+  $id("notSafari").hidden=!phoneApple||safari;$id("copyLink").hidden=KEEP!=="other"&&(!phoneApple||safari);
+  $id("here").hidden=!installed();$id("steps").hidden=installed();
+  const ask=async()=>{installPrompt.prompt();const r=await installPrompt.userChoice;installPrompt=null;$id("addNow").hidden=true;$id("how").textContent="Show me how";if(r.outcome==="accepted")$id("add").hidden=true};
+  $id("addNow").onclick=ask;
+  $id("how").onclick=()=>{if(installPrompt)return ask();openSettings();$id("install").open=true;$id("install").scrollIntoView({block:"start"})};
   $id("copyLink").onclick=async e=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);e.target.textContent="Copied"}catch{e.target.textContent=location.host+location.pathname}};
   addEventListener("appinstalled",()=>{$id("add").hidden=true});
   load().then(readGauge);

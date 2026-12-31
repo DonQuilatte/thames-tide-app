@@ -1,8 +1,8 @@
 # Tidal Affairs
 
-A small web app with estimated high and low tide times and a river map for Hammersmith, Kew, Chelsea and London Bridge.
+A small web app with estimated high and low tide times for twelve places on the Thames and its estuary: Hammersmith Bridge, Kew Bridge, Chelsea Bridge, London Bridge, Albert Bridge, North Woolwich, Erith, Tilbury, Gravesend, Coryton, Southend-on-Sea and Sheerness. The first four have a river map.
 
-Open https://donquilatte.github.io/thames-tide-app/ and add it to your Home Screen.
+Open https://donquilatte.github.io/thames-tide-app/ and add it to your Home Screen, or to the Dock on a Mac. The page has the steps.
 
 **The times are estimates. Do not use them for boating, or to decide whether the foreshore or a towpath is safe.**
 

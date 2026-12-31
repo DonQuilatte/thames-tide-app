@@ -19,7 +19,7 @@ option{background:#151514;color:#fff}
 #bridgeHero{order:1}#dayPane{order:2}#actions{order:3}#cardBox{order:4;margin-top:6px}#astro{order:5}
 .detail :is(#bridgeHero,#dayPane,#actions,#astro){display:none}
 @media(min-width:760px){
- body:not(.detail) :is(.spread,#notice){max-width:1118px}body:not(.detail) .mast{padding-inline:max(16px,(100% - 1118px)/2)}
+ body:not(.detail) :is(.spread,#notice,#add){max-width:1118px}body:not(.detail) .mast{padding-inline:max(16px,(100% - 1118px)/2)}
  body:not(.detail) .spread{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px}
  body:not(.detail) .side{display:flex;flex-direction:column;gap:16px;min-width:0}body:not(.detail) .side+.side{gap:20px}body:not(.detail) #cardBox{margin-top:0}
  .replaying #astro{display:none}
@@ -87,7 +87,7 @@ option{background:#151514;color:#fff}
 /* Sheets: Settings, credits and the details of a marker, a list or an event */
 dialog{color:var(--ink);border:0;padding:0}dialog::backdrop{background:#0009}
 .sheet{width:100%;max-width:547px;height:fit-content;max-height:92dvh;margin:auto auto 0;border-radius:32px 32px 0 0;background:#1c1b1a;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}#more{height:92dvh}
-@media(min-width:760px){.sheet,#install{margin:auto;border-radius:32px}#more{height:min(860px,92dvh)}}
+@media(min-width:760px){.sheet{margin:auto;border-radius:32px}#more{height:min(860px,92dvh)}}
 .bar{flex:none;display:grid;grid-template-columns:76px 1fr 76px;align-items:center;gap:8px;padding:14px 14px 8px}.bar h2{grid-column:2;grid-row:1;margin:0;text-align:center;font-size:1.0625rem;line-height:1.375rem;font-weight:600}
 .bar button{grid-row:1;min-height:44px;padding:0 16px;border:1px solid #ffffff1f;border-radius:22px;background:#2b2a29}.bar .done{grid-column:3;justify-self:end;color:var(--amber);font-weight:500;font-size:1.0625rem}.bar .back{grid-column:1;justify-self:start;width:44px;padding:0 11px}.back .ic{width:20px;height:20px}
 .body{overflow:auto;overscroll-behavior:contain;padding:8px 16px calc(28px + env(safe-area-inset-bottom))}
@@ -105,10 +105,10 @@ dl.group>div{display:flex;justify-content:space-between;gap:16px}dl dt{flex:none
 #crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#events-on:checked{background:#e0669f}
 .crimeMap>div{position:relative;padding:0;min-height:0}.crimeMap canvas{width:100%;height:auto}.crimeMap small{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:12px;background:#080808cc;font-size:11px;line-height:1.1rem}.crimeMap p{font-size:.8125rem;line-height:1.1875rem;color:var(--soft);min-height:0}
 #sheetBody>.group:first-child{margin-top:6px}#sheetBody .crimeMap{margin:14px 0}
-#install{width:100%;max-width:547px;max-height:92dvh;margin:auto auto 0;border-radius:32px 32px 0 0;background:#1c1b1a;padding:22px 20px calc(22px + env(safe-area-inset-bottom));overflow:auto}
-@media(min-width:760px){#install{margin:auto;border-radius:32px}}
-#install h2{margin:0 0 8px;font-size:1.25rem}#install p,#install ol{margin:0 0 10px;color:var(--soft)}#install b{color:var(--ink)}#install>button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:24px;background:#2b2a29}#install .done{background:var(--amber);color:var(--night);font-weight:600}
-.steps{list-style:none;padding:0!important;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px}.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--night);font:600 15px/28px system-ui;text-align:center}
+#install>*{padding:0}#install summary{padding:11px 16px;min-height:48px;justify-content:space-between;list-style:none;cursor:pointer}#install summary::-webkit-details-marker{display:none}
+#install summary:after{content:'';width:8px;height:8px;margin:0 6px;flex:none;border:solid #8d8b86;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-2px,-2px)}#install[open] summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+#install .how{padding:4px 16px 14px;font-size:1rem}#install p{margin:8px 0}#install #steps button{width:100%;min-height:48px;margin:8px 0;border:0;border-radius:24px;background:#403e3c}#install #addNow{background:var(--amber)!important;color:var(--night);font-weight:600}
+.steps{list-style:none;margin:4px 0;padding:0;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line);color:var(--ink);font-size:16px}.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--night);font:600 15px/28px system-ui;text-align:center}
 .share{width:17px;height:20px;vertical-align:-4px;fill:none;stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* The map on the full screen */
 #atlas:focus{outline:0}#atlas{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;background:var(--ground);overflow:hidden}#bigMap{position:absolute;inset:0;touch-action:none;cursor:grab}
@@ -127,3 +127,7 @@ h3+.group+.group.last{margin-top:22px}
 #terms{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--amber);font-size:1.0625rem;text-align:left}
 #welcome .foot{position:sticky;bottom:0;margin:0 auto;background:var(--night);padding-bottom:calc(16px + env(safe-area-inset-bottom));text-align:center}#welcome .foot p{margin:0 0 14px;font-size:.8125rem;line-height:1.125rem;color:var(--soft)}
 #agree{width:100%;min-height:50px;border:0;border-radius:25px;background:var(--amber);color:var(--night);font-size:1.0625rem;font-weight:600}
+footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px;margin:0 16px;color:var(--soft);font-size:13px}footer button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+fieldset{min-width:0;border:0}fieldset:disabled{opacity:.45}
+optgroup{background:#151514;color:var(--soft);font-style:normal}
+#share{color:var(--amber)}#share span{min-width:0;overflow-wrap:anywhere}

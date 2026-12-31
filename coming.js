@@ -1,7 +1,7 @@
 // River events on Nearby, and the next seven days on Tides.
 // The port's calendar does not let a web page read it, so this is a copy from the iPhone app. Bring in a new copy, with its date, before publishing.
 const EVENTS_READ='2026-12-31',PORT='https://pla.co.uk/river-events'
-// `at` is the bridges that it passes, by their place in BRIDGES.
+// `at` is the places that it passes, by their place in BRIDGES.
 const EVENTS=[
  {"day":"2026-12-31","name":"New Year’s Eve fireworks","starts":"Event from 20:00 to 00:30","course":"By the London Eye","about":"The viewing areas are for ticket holders only, and tickets have sold out. Streets near the river close from about 14:00.","sure":1,"at":[],"url":"https://www.london.gov.uk/events/london-new-years-eve-2026","from":"From the Mayor of London’s page, read on 30 December 2026."},
  {"day":"2027-01-31","name":"Quintin Head of the River Race","hours":"07:15 to 11:15","course":"Kew Railway Bridge to Fulham Railway Bridge","controls":1,"sure":1,"at":[0],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
@@ -12,15 +12,15 @@ const EVENTS=[
  {"day":"2027-03-21","name":"Veterans’ Head of the River Race","hours":"14:30 to 18:30","course":"Kew Railway Bridge to Fulham Railway Bridge","controls":1,"sure":1,"at":[0],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-04-11","name":"Oxbridge Challenge and Flotilla","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-04-11","name":"The Boat Race","starts":"15:40 and 16:40","hours":"08:00 to 17:00","course":"Putney to Mortlake","about":"Oxford against Cambridge, with a women’s and a men’s race.","controls":1,"sure":1,"at":[0,1],"url":"https://www.theboatrace.org/news/the-chanel-j12-boat-race-2027-date-confirmed","from":"From the Port of London Authority’s calendar, and the organiser’s page read on 30 December 2026."},
- {"day":"2027-05-16","name":"The Tudor Pull","course":"Teddington Lock to Tower Bridge","at":[0,1,2,3],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
+ {"day":"2027-05-16","name":"The Tudor Pull","course":"Teddington Lock to Tower Bridge","at":[0,1,2,3,4],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-06-12","name":"Thames Sailing Barge Match","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-06-25","name":"Richmond Regatta","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-06-26","name":"Richmond Regatta","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
- {"day":"2027-06-26","name":"Tideway Dinghy Derby","course":"Putney Hard to Westminster Bridge","controls":1,"at":[2],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
+ {"day":"2027-06-26","name":"Tideway Dinghy Derby","course":"Putney Hard to Westminster Bridge","controls":1,"at":[2,4],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-06-30","name":"The Admiral of the Port Challenge","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-07-11","name":"Swim London","course":"Ferry Quay, Brentford to Putney Hard","at":[0,1],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
  {"day":"2027-07-29","name":"Port of London Challenge","at":[],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
- {"day":"2027-09-18","name":"Great River Race","course":"Masthouse Terrace Pier to Ham Landing","controls":1,"at":[0,1,2,3],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
+ {"day":"2027-09-18","name":"Great River Race","course":"Masthouse Terrace Pier to Ham Landing","controls":1,"at":[0,1,2,3,4],"url":"https://pla.co.uk/river-events","from":"From the Port of London Authority’s calendar."},
 ]
 let eventsOn=disk.get('events',true),allEvents=false,toldEvents='',toldWeek=''
 const make=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls})

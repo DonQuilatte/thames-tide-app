@@ -189,7 +189,7 @@ setInterval(()=>{if(document.hidden)return;if(atlas.open)atlasPane.tick();else i
 
 // ---- Details: the same sheet for a marker, a list and an event.
 const sheet=$id('sheet')
-const WEATHER={kind:'weather',title:'Weather data by Open-Meteo.com',subtitle:'Conditions near the bridge',note:'A forecast, not a measurement, used under CC BY 4.0. Values are rounded, and some are changed to other units.',rows:[],url:'https://open-meteo.com/',link:'Open-Meteo'}
+const WEATHER={kind:'weather',title:'Weather data by Open-Meteo.com',subtitle:'Conditions near this place',note:'A forecast, not a measurement, used under CC BY 4.0. Values are rounded, and some are changed to other units.',rows:[],url:'https://open-meteo.com/',link:'Open-Meteo'}
 function openSheet(d){
  const crime=d.kind==='crime',box=$id('sheetBody'),parts=[]
  $id('sheetTitle').textContent=crime?'Crime':d.title
