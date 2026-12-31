@@ -1,4 +1,4 @@
-# Thames Tide
+# Tidal Affairs
 
 A small web app with estimated high and low tide times and a river map for Hammersmith, Kew, Chelsea and London Bridge.
 

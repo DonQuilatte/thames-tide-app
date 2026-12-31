@@ -200,7 +200,7 @@ function openSheet(d){
  if(d.note)parts.push(make('p',d.note,'foot'))
  if(d.url){const a=Object.assign(make('a','','group line'),{href:d.url,target:'_blank',rel:'noopener'});a.innerHTML=svgIcon('<path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/>');a.append(d.link);parts.push(a)}
  // Apart from the sightings, because it is a drawing.
- if(d.title==='Wildlife sightings'){const b=make('button','','group line donkey');b.append(make('span','Donkey'),make('span','Made by DonQ','chev'));b.onclick=()=>{sheet.close();openSettings(true)};parts.push(b)}
+ if(d.title==='Wildlife sightings'){const b=make('button','','group line donkey');b.append(make('span','Donkey'),make('span','Made by DonQ','chev'));b.onclick=()=>{sheet.close();openSettings("credits")};parts.push(b)}
  box.replaceChildren(...parts);sheet.showModal();box.scrollTop=0
  // On the page before the map is drawn, because its width is then known.
  if(crime&&d.rows.length)drawCrimeMap(box.querySelector('canvas'),d)

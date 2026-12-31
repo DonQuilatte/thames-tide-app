@@ -69,7 +69,7 @@ function putTaps(root,ctx,map){
     const p=n.args.find(a=>a?.offset),{width,height}=n.args.find(a=>a?.type==="Rectangle").args[0];
     return {label:p.label,x:p.offset.x,y:p.offset.y,width,height,url:n.type==="Link"?n.args[0]:null};
   });
-  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Donkey. Made by DonQ. Credits and sources":()=>openSettings(true)};
+  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
   const names={"Weather source":"Conditions, details","Wildlife source":"Wildlife sightings, details","Crime data source":"Crime reports, details"};
   const shown=screen?nodes:[{label:"Nearby",x:8,y:map.y,width:78,height:44,act:()=>go("near")}];
   box.replaceChildren(...shown.map(n=>{
@@ -109,18 +109,31 @@ function choose(name){
   draw();load();
 }
 const PICKERS=["location","place"];
-// Settings, with the credits as a page of its own inside it.
-function openSettings(credits=false){
-  $id("settingsPage").hidden=credits;$id("creditsPage").hidden=$id("creditsBack").hidden=!credits;
-  $id("mt").textContent=credits?"Credits and sources":"Settings";
+// Settings, with the credits and the licence as pages inside it.
+function openSettings(page="settings"){
+  for(const name of ["settings","credits","licence"])$id(name+"Page").hidden=name!==page;
+  $id("creditsBack").hidden=page==="settings";
+  $id("mt").textContent={settings:"Settings",credits:"Credits and sources",licence:"Licence agreement"}[page];
   if(!$id("more").open)$id("more").showModal();
   $id("moreBody").scrollTop=0;
+}
+// On first use, a screen in place of the app. Nothing loads before the person agrees, and the answer stays on this device.
+// Change AGREE_TO, here and in the iPhone app's Licence.swift, only when the terms change in a way that matters.
+const AGREE_TO="2026-12-31";
+function welcome(begin){
+  const box=$id("welcome");
+  if(disk.get("agreed","")===AGREE_TO){box.remove();return begin()}
+  const rest=[...document.body.children].filter(e=>e!==box&&!/^(DIALOG|SCRIPT)$/.test(e.tagName));
+  rest.forEach(e=>e.inert=true);box.hidden=false;box.focus();
+  $id("terms").onclick=()=>{openSettings("licence");$id("creditsBack").hidden=true};
+  $id("done").onclick=()=>$id("more").close();
+  $id("agree").onclick=()=>{disk.set("agreed",AGREE_TO);rest.forEach(e=>e.inert=false);box.remove();scrollTo(0,0);begin()};
 }
 let installPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$id("how").textContent="Add it";});
 function start(){const target=Number(new URLSearchParams(location.search).get("place"));if(location.search.includes("place=")&&BRIDGES[target])bridge=BRIDGES[target][0];
   for(const p of PICKERS){$id(p).append(...BRIDGES.map(([name,label])=>new Option(p==="place"?name:label,name)));$id(p).value=bridge;$id(p).onchange=e=>{choose(e.target.value);scrollTo(0,0)}}
-  $id("options").onclick=()=>openSettings();$id("credits").onclick=()=>openSettings(true);$id("creditsBack").onclick=()=>openSettings();
+  $id("options").onclick=()=>openSettings();$id("credits").onclick=()=>openSettings("credits");$id("licence").onclick=()=>openSettings("licence");$id("creditsBack").onclick=()=>openSettings();
   $id("crime").checked=crime;$id("wild").checked=wild;
   $id("crime").onchange=e=>{crime=e.target.checked;disk.set("crime",crime);load()};
   $id("wild").onchange=e=>{wild=e.target.checked;disk.set("wild",wild);load()};
