@@ -5,8 +5,6 @@ const offence=k=>OFFENCES[k]??k.replace(/-/g,' ').replace(/^./,s=>s.toUpperCase(
 const shiftOf=(n,was)=>was>=20?(n===was?'0%':(n>was?'▲ ':'▼ ')+(Math.round(Math.abs(n-was)/was*100)||'<1')+'%'):''
 const monthOf=m=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
 const PLACE_AT={'Hammersmith Bridge':[51.4882,-.2305],'Kew Bridge':[51.487,-.2875],'Chelsea Bridge':[51.4848,-.15],'London Bridge':[51.5079,-.0877]}
-// Reports are counted in a square with the bridge in the middle. Its side in km, from the request in widget.js.
-const CRIME_KM={'Hammersmith Bridge':1.3,'Kew Bridge':.9,'Chelsea Bridge':1.2,'London Bridge':1.3}
 const nearMap=()=>46+(crime?250:330)
 function trimNearby(){
  const near=window.bridgeDisplay.detail==='near',river=$id('river')
@@ -28,13 +26,13 @@ function showNearby(){
  if(!parts[1][3].length)parts[1][3]=[['No weather yet','']]
  if(crime){
   let rows=[[asking?'Checking…':'Not available now','']],note=''
-  if(p?.kinds){
-   const was=p.before?.kinds,all=Object.entries(p.kinds).sort((a,b)=>b[1]-a[1]),line=(name,n,old)=>[name,n+(was?', was '+old:''),was?shiftOf(n,old):'']
-   for(const k of Object.keys(was??{}))if(!(k in p.kinds))all.push([k,0])
-   rows=[line('All reports',sumOf(p.kinds),sumOf(was)),...all.map(([k,n])=>line(offence(k),n,was?.[k]??0))]
-   note='In a '+CRIME_KM[bridge]+' km square around the bridge. '+monthOf(p.month)+(was?' (was: '+monthOf(p.before.month)+')':'')
+  if(m.kinds){
+   const was=m.before?.kinds,all=Object.entries(m.kinds).sort((a,b)=>b[1]-a[1]),line=(name,n,old)=>[name,n+(was?', was '+old:''),was?shiftOf(n,old):'']
+   for(const k of Object.keys(was??{}))if(!(k in m.kinds))all.push([k,0])
+   rows=[line('All reports',sumOf(m.kinds),sumOf(was)),...all.map(([k,n])=>line(offence(k),n,was?.[k]??0))]
+   const f=mapShape(m.geo,342,250);note='On the whole map above, about '+(f.wide/1000).toFixed(1)+' by '+(f.high/1000).toFixed(1)+' km. '+monthOf(p.month)+(was?' (was: '+monthOf(m.before.month)+')':'')
   }
-  parts.push(['Crime reports',note,'https://data.police.uk/about/',rows,'Percentages are shown only where the month before had 20 reports or more. Places are approximate. Anti-social behaviour is not counted.'])
+  parts.push(['Crime reports',note,'https://data.police.uk/about/',rows,'Percentages are shown only where the month before had 20 reports or more. Places are approximate, so a report near the edge of the map can be counted in or out wrongly. Anti-social behaviour is not counted.'])
  }
  const key=JSON.stringify(parts)
  if(key===toldNear)return
