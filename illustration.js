@@ -1,16 +1,12 @@
 const donkey=$id('donkey')
-let previousView,sceneData,lastFrame=0
-const getButton=label=>Array.from($id('taps').children).find(x=>x.getAttribute('aria-label')===label)
+let previousView=null,sceneData,lastFrame=0
 function syncScene(){
  const {model,detail}=window.bridgeDisplay
  sceneData=model
- $id('june').hidden=bridge!=='Hammersmith Bridge'||!!playback?.isJune
  document.body.classList.toggle('detail',!!detail)
- scale=$id('chartClip').clientWidth/342
- $id('river').style.marginTop=detail?'0':(-94*scale)+'px'
  if(previousView!==detail){window.scrollTo(0,0);previousView=detail}
- showFlood();showNearby();showEvents();showWeek()
- $id('astro').hidden=!!detail
+ showFlood();showEvents();showWeek()
+ scale=$id('chartClip').clientWidth/342
  if(!detail&&!playback)illustrate(performance.now())
 }
 // The words keep their size on every phone. Returns where they end in the drawing, or 0 if they need a place of their own.
@@ -31,15 +27,15 @@ function write(words){
 }
 function illustrate(ms){
  const m=playback?.model||sceneData
- if(!m||window.bridgeDisplay.detail)return
+ if(!m||screen)return
  const r=clamp(m.level||0),now=playback?.time??Date.now(),t=(playback?playback.animation:ms)/1000
  const {sky,lunarInfo,times}=light(now,r)
  const trend=playback?.turnLabel||m.way.split(' ')[0],flowText=!m.current?'Unavailable':m.current.bars<=1?'Slack water':['','','Gentle','Moderate','Strong'][m.current.bars]+(m.current.out?' seaward':' upstream')
  const H=.9*(376-86*r),air=weatherAt(now),edge=(({m,up,down})=>Math.min(m-up,down-m))(sun(now)),z=clamp((edge+48)/95)
- const weather=[weatherWord(air?.code),m.sky?.[2]?.replace('°',' °C'),m.wind].filter(Boolean).join(' · ')
+ const weather=[weatherWord(air?.code),m.air?.split(',')[0],m.wind].filter(Boolean).join(' · ')
  if(!playback||playback.running&&!playback.hold)flow+=Math.min(.1,(ms-lastFrame)/1000)*(trend==='Falling'?-23:23)
  const caption=playback?.isJune&&visit>=2.36&&visit<(species?8.02:8.22)
- const bottom=write([m.place??bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer · predicted':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
+ const bottom=write([m.place??bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer day':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
  $id('guest').style.opacity=caption?clamp((visit-2.36)*4):0
  if(caption){$id('guest').firstChild.textContent=kinds[species];$id('guest').lastChild.textContent=species?'Seen nearby on 17 August 2026':wagtailDate()}
  // Large text goes above the drawing, on the ground colour.
@@ -59,9 +55,8 @@ function illustrate(ms){
  if($id('astro').innerHTML!==astro)$id('astro').innerHTML=astro
  lastFrame=ms
 }
-$id('times').onclick=document.querySelector('.openTides').onclick=()=>getButton('Tide details')?.click()
-$id('near').onclick=()=>{widget.actions.open(context(),{name:'near'});draw()}
-$id('options').onclick=()=>$id('more').showModal()
+$id('times').onclick=document.querySelector('.openTides').onclick=()=>go('tides')
+$id('near').onclick=()=>go('near')
 setInterval(()=>{if(!document.hidden&&!playback&&!still.matches)illustrate(performance.now())},65)
 
 function wagtailDate(){

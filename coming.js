@@ -30,15 +30,16 @@ const nearDay=d=>d===londonDay(Date.now())?'Today':d===londonDay(Date.now()+864e
 const comingEvents=()=>EVENTS.filter(e=>e.day>=londonDay(Date.now()))
 // The next famous race is always one of the first few.
 function fewEvents(list,n){const first=list.slice(0,n),race=list.find(e=>/boat race|great river race/i.test(e.name));return !race||first.includes(race)?first:[...first.slice(0,-1),race]}
+function eventDetail(e){
+ const rows=[['Date',longDay(e.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'}).replace(',','')],['Starts',e.starts],[e.controls?'River controls':'Time',e.hours],['Where',e.course],['Status',e.sure?'Confirmed':'Not confirmed yet']].filter(r=>r[1])
+ return {kind:'event',title:e.name,subtitle:'',rows,note:[e.about,e.controls&&'The Port of London Authority plans to close the river or control its traffic for this.','It can move or be cancelled, so check before you go.',e.from].filter(Boolean).join(' '),url:e.url,link:e.url===PORT?'Port of London Authority river events':'Organiser’s page'}
+}
 function eventRow(e){
- const box=make('details'),head=make('summary'),words=make('span'),list=make('dl'),starts=e.starts?', '+e.starts[0].toLowerCase()+e.starts.slice(1):''
+ const row=make('button','','event'),words=make('span'),starts=e.starts?', '+e.starts[0].toLowerCase()+e.starts.slice(1):''
  words.append(make('b',e.name),make('span',(nearDay(e.day)??longDay(e.day,{weekday:'long',day:'numeric',month:'long'}))+starts,'when'))
  if(!e.sure)words.append(make('small','Not confirmed yet'))
- head.append(words)
- for(const [k,v] of [['Date',longDay(e.day,{weekday:'short',day:'numeric',month:'long',year:'numeric'})],['Starts',e.starts],[e.controls?'River controls':'Time',e.hours],['Where',e.course],['Status',e.sure?'Confirmed':'Not confirmed yet']])if(v){const row=make('div');row.append(make('dt',k),make('dd',v));list.append(row)}
- const link=Object.assign(make('a',e.url===PORT?'Port of London Authority river events':'Organiser’s page'),{href:e.url,target:'_blank',rel:'noopener'})
- box.append(head,list,make('p',[e.about,e.controls&&'The Port of London Authority plans to close the river or control its traffic for this.','It can move or be cancelled, so check before you go.',e.from].filter(Boolean).join(' ')),link)
- return box
+ row.append(words);row.onclick=()=>openSheet(eventDetail(e))
+ return row
 }
 function showEvents(){
  const box=$id('events'),show=eventsOn&&window.bridgeDisplay.detail==='near'
@@ -52,7 +53,7 @@ function showEvents(){
  if(here.length)group('Passing '+bridge,allEvents?here:fewEvents(here,4))
  if(rest.length)group(here.length?'Elsewhere on the Thames':'',allEvents?rest:fewEvents(rest,n))
  if(!all.length)parts.push(make('p','No more events are in this copy of the calendar.'))
- if(!allEvents&&(here.length>4||rest.length>n)){const b=make('button','Show all '+all.length);b.onclick=()=>{allEvents=true;showEvents()};parts.push(b)}
+ if(!allEvents&&(here.length>4||rest.length>n)){const b=make('button','Show all '+all.length,'all');b.onclick=()=>{allEvents=true;showEvents()};parts.push(b)}
  const from=make('p');from.append('From the ',Object.assign(make('a','Port of London Authority’s calendar'),{href:PORT,target:'_blank',rel:'noopener'}),', read on '+longDay(EVENTS_READ,{day:'numeric',month:'long',year:'numeric'})+'. Dates can change.')
  box.replaceChildren(...parts,from)
 }
@@ -75,6 +76,7 @@ function weekOf(){
  if(best)best.best=true
  return days
 }
+const SUN='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.2"/><path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.600 3.600l2.100 2.100M14.300 14.300l2.100 2.100M3.600 16.400l2.100 -2.100M14.300 5.700l2.100 -2.100" stroke="currentColor" stroke-width="1.800"/></svg> '
 function showWeek(){
  const box=$id('week'),show=window.bridgeDisplay.detail==='tides'
  box.hidden=!show
@@ -90,7 +92,7 @@ function showWeek(){
    const row=make('li','',(t.dark?'dark ':'')+(t.best?'best':'')),time=make('span',clock.format(t.at))
    if(t.dark)time.insertAdjacentHTML('beforeend',' <svg viewBox="0 0 20 20" role="img" aria-label="In the dark"><path d="M8 2A8 8 0 1 0 18 12A7 7 0 0 1 8 2Z"/></svg>')
    row.append(make('span',t.high?'High':'Low'),time,make('span',(t.h/100).toFixed(1).replace('-0.0','0.0').replace('-','−')+' m'))
-   if(t.best)row.append(make('b','Lowest daylight low tide'))
+   if(t.best)row.append(Object.assign(make('b'),{innerHTML:SUN+'Lowest daylight low tide'}))
    list.append(row)
   }
   parts.push(list)
@@ -99,4 +101,4 @@ function showWeek(){
  box.replaceChildren(...parts)
 }
 $id('events-on').checked=eventsOn
-$id('events-on').onchange=e=>{eventsOn=e.target.checked;disk.set('events',eventsOn);showEvents()}
+$id('events-on').onchange=e=>{eventsOn=e.target.checked;disk.set('events',eventsOn);draw()}

@@ -4,8 +4,6 @@ const GOV='https://check-for-flooding.service.gov.uk/',LEVELS={1:'Severe flood w
 let asking=true
 const answered=new Set()
 const still=matchMedia('(prefers-reduced-motion: reduce)')
-// The size of the smallest words on the map: 11 points on the screen, also when the map is drawn smaller.
-const mapText=()=>11/Math.min(1,playback&&!$id('atlas').open?$id('playMap').clientWidth/400||1:$id('atlas').open?1:scale)
 function floodNow(){
  const s=states[bridge]?.d,now=Date.now(),MIN=60000,HOURS=60*MIN,place=(BRIDGES.find(b=>b[0]===bridge)??[bridge,bridge])[1]
  const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Europe/London'}),hm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'})
