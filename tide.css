@@ -87,9 +87,9 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 @media(max-width:380px){body:not(.replaying) #june span{display:none}}
 @media(max-width:345px){#actions,#actions:has(#june:not([hidden])){gap:3px}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:6px}}
 
-/* Flood notices, before everything else. What is not known has an outline, so that it does not look like a notice or like all clear. */
+/* Flood notices, before everything else. One that is too old to count has an outline. */
 #notice{width:min(100%,460px);margin:0 auto;box-sizing:border-box;padding:0 14px 12px}
-.floodLine{margin:0;padding:0 4px;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}.floodLine a{color:#ffbc69;display:inline-block;padding:13px 0;margin:-13px 0}
+#notice:empty{padding-block:0}
 .flood{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:16px;text-decoration:none;font-size:.8125rem;line-height:1.1875rem;background:#ffc247;color:#080808}
 .flood svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .flood>span{min-width:0;overflow-wrap:break-word}.flood b,.flood span span,.flood u{display:block}.flood b{font-size:.9375rem;line-height:1.375rem;font-weight:650}

@@ -28,8 +28,8 @@ function showFlood(){
  if(key===toldFlood)return
  toldFlood=key
  const el=(tag,cls,text)=>Object.assign(document.createElement(tag),{className:cls,textContent:text}),link=text=>Object.assign(el('a','floodLink',text),{href:f.href,target:'_blank',rel:'noopener'})
- if(f.state==='checking')return box.replaceChildren(el('p','floodLine',f.title))
- if(f.state==='none'){const p=el('p','floodLine',f.title+' '+f.lines.join(' ')+' ');p.append(link('Flood information on GOV.UK'));return box.replaceChildren(p)}
+ // Nothing is said without a notice. The last one that is known does not go without a word.
+ if(!f.level&&!(f.state==='unavailable'&&f.lines.length>1))return box.replaceChildren()
  const card=link(''),words=el('span','','')
  card.className='flood '+(f.level||'unknown')
  card.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(f.level?'<path d="M12 3L22.5 21H1.5Z"/><path d="M12 9.5V15M12 17.6V18"/>':'<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5q-1.5 .9 -1.5 2.3M12 17V17.3"/>')+'</svg>'
