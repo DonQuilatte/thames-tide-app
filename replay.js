@@ -46,7 +46,8 @@ function showDay(){
  $id('dayTime').textContent=timeLabel.format(t)
  $id('scrub').value=(t-p.start)/60000
  $id('scrub').setAttribute('aria-valuetext',timeLabel.format(t)+' '+m.height)
- $id('runDay').textContent=p.running?'Pause':t===p.end?(p.isJune?'Replay summer':'Replay 24h'):'Resume'
+ document.body.classList.toggle('playing',p.running)
+ $id('runDay').lastChild.textContent=p.running?'Pause':t===p.end?(p.isJune?'Replay summer':'Replay 24h'):'Resume'
  $id('pointer').setAttribute('d','M'+p.x(t)+' 8V84')
  $id('marker').setAttribute('cx',p.x(t));$id('marker').setAttribute('cy',p.y(t))
  Array.from($id('turns').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===k))
@@ -60,9 +61,9 @@ function seekDay(t){
  const p=playback;p.time=t;p.running=false;p.hold=null;shake=visit=-1;showDay()
 }
 function endDay(){
- $id('juneNote').hidden=true;playback=null;shake=visit=-1;document.body.classList.remove('replaying')
+ $id('juneNote').hidden=true;playback=null;shake=visit=-1;document.body.classList.remove('replaying','playing')
  $id('dayPane').hidden=$id('returnNow').hidden=true
- $id('runDay').textContent='Replay 24h'
+ $id('runDay').lastChild.textContent='Replay 24h'
  fit();say()
 }
 function startTurn(e){

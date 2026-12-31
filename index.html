@@ -47,7 +47,7 @@ dialog label{display:flex;align-items:center;justify-content:space-between;min-h
 dialog input{width:24px;height:24px;accent-color:var(--water)}
 dialog .done{width:100%;margin-top:18px}
 .ta{width:100%;max-width:440px;display:flex;align-items:center;justify-content:space-around;box-sizing:border-box;padding:8px 12px;background:#080808;color:white;font:550 13px system-ui,sans-serif;margin:0 auto;gap:8px}.ta a{color:#dce6ef;text-decoration:none;padding:0 12px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:30px}.ta a:first-child{padding:0 6px}.ta a:not(:first-child){flex:1}.ta svg{width:32px}.ta [aria-current],.ta a:hover{background:#26323e;color:#8eeafa}@media(max-width:355px){.ta a{padding:0 5px;font-size:12px}}.ta{flex-shrink:0;background:#06080c}#note{font-size:12px}</style>
-<link rel="stylesheet" href="tide.css?v=4"><style>
+<link rel="stylesheet" href="tide.css?v=5"><style>
 #dayMap #openReplay{inset:0;width:100%;height:100%;border-radius:0}
 #taps .expandRiver,#dayMap #openReplay{cursor:zoom-in}
 #atlas{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;border-radius:0;overflow:hidden}
@@ -75,8 +75,8 @@ body:has(#atlas[open]){overflow:hidden}
 <section id="add" hidden><p>Keep it on your phone like an app.</p><button id="how">Show me how</button><button id="later" class="quiet">Not now</button></section>
 <a id="notice" hidden target="_blank" rel="noopener"></a>
 <div class="spread"><div>
-<div id="bridgeHero"><svg id="bridgeArt" viewBox="0 0 400 358" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="panorama"></g><g id="donFrame"><g id="donkey"><clipPath id="face"><path d="M0 700L415 700 516 611 550 526 425 403 425 0H735V410L850 468 1030 492 1254 492V1254H0Z"/></clipPath><clipPath id="left"><path d="M0 350H413L459 460 553 521 544 596 491 659 420 690H0Z"/></clipPath><clipPath id="right"><path d="M693 0H1100V470L922 500 815 474 720 418Z"/></clipPath><g id="earLeft" clip-path="url(#left)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g id="earRight" clip-path="url(#right)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g clip-path="url(#face)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g></g></g><g id="foreground"></g></svg><button class="openTides" aria-label="See next tides"></button></div>
-<div id="actions"><button id="runDay">Replay 24h</button><button id="returnNow" hidden>Now</button><button id="june" hidden>Summer</button><button id="times">Tide times</button><button id="near">Nearby</button><button id="options">More</button></div>
+<div id="bridgeHero"><svg id="bridgeArt" viewBox="0 0 400 358" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g id="panorama"></g><g id="visitors"></g><g id="donFrame"><g id="donkey"><clipPath id="face"><path d="M0 700L415 700 516 611 550 526 425 403 425 0H735V410L850 468 1030 492 1254 492V1254H0Z"/></clipPath><clipPath id="left"><path d="M0 350H413L459 460 553 521 544 596 491 659 420 690H0Z"/></clipPath><clipPath id="right"><path d="M693 0H1100V470L922 500 815 474 720 418Z"/></clipPath><g id="earLeft" clip-path="url(#left)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g id="earRight" clip-path="url(#right)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g><g clip-path="url(#face)"><image width="1254" height="1254" href="don.png" xlink:href="don.png"/></g></g></g><g id="foreground"></g></svg><button class="openTides" aria-label="See next tides"></button></div>
+<div id="actions"><button id="runDay"><svg class="ic going" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke-width="2.600"/></svg><svg class="ic still" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 10a6.500 6.500 0 1 0 2.200 -4.900M3.200 2.800v3.400h3.400"/><path class="solid" d="M8.300 7.200v5.600l4.600 -2.800Z"/></svg><span>Replay 24h</span></button><button id="returnNow" hidden>Now</button><button id="june" hidden aria-label="Summer"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.400"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M4.300 15.700l1.400 -1.400M14.300 5.700l1.400 -1.400"/></svg><span>Summer</span></button><button id="times" aria-label="Tide times"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7q2.700 -3 5.300 0t5.300 0t5.300 0M2 13q2.700 -3 5.300 0t5.300 0t5.300 0"/></svg><span>Tides</span></button><button id="near"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18q-5.500 -5.600 -5.500 -9.600a5.500 5.500 0 0 1 11 0q0 4 -5.500 9.600Z"/><circle cx="10" cy="8.300" r="1.900"/></svg><span>Nearby</span></button><button id="options" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.92 8.52L18.20 8.70L18.20 11.30L15.92 11.48L15.23 13.14L16.71 14.88L14.88 16.71L13.14 15.23L11.48 15.92L11.30 18.20L8.70 18.20L8.52 15.92L6.86 15.23L5.12 16.71L3.29 14.88L4.77 13.14L4.08 11.48L1.80 11.30L1.80 8.70L4.08 8.52L4.77 6.86L3.29 5.12L5.12 3.29L6.86 4.77L8.52 4.08L8.70 1.80L11.30 1.80L11.48 4.08L13.14 4.77L14.88 3.29L16.71 5.12L15.23 6.86Z"/><circle cx="10" cy="10" r="2.500"/></svg></button></div>
 </div><section id="dayPane" hidden><div class="dayHead"><span>24 HOURS &nbsp; / &nbsp; PREDICTED</span><output id="dayTime"></output></div><div id="lineBox"><svg viewBox="0 0 400 109" id="playCurve"></svg><input type="range" min="0" max="1440" step="1" value="0" id="scrub" aria-label="Explore the previous 24 hours"></div><div id="turns"></div><p id="birdLine" hidden></p><div id="dayMap"><canvas id="playMap" width="800" height="294" aria-label="River map at selected time"></canvas><button id="openReplay" aria-label="Expand river map"></button><button id="dayZoom" aria-label="Zoom replay map"></button><button id="dayPan" aria-label="Move along the river" hidden></button></div></section><div id="chartClip"><main id="river"><canvas id="view" role="img"></canvas><div id="taps"></div></main></div></div><div id="astro"></div><p id="juneNote" hidden>20 June 2026, British Summer Time. Modelled bridge tides with hourly weather estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
 <p id="note" role="status">Working out the tide…</p>
 <nav id="places" aria-label="Bridge"></nav>
@@ -102,10 +102,12 @@ body:has(#atlas[open]){overflow:hidden}
 <button class="done" id="gotIt">Close</button>
 </dialog>
 <dialog id="more" aria-labelledby="mt">
-<h2 id="mt">Tidal <i>Affairs</i></h2>
+<h2 id="mt">Settings</h2>
 <label>Show crime reports on the map<input type="checkbox" id="crime"></label>
 <label>Show wildlife on the map<input type="checkbox" id="wild"></label>
 <button id="howMore">Put it on your Home Screen</button>
+<h3>About the picture</h3>
+<p>The sky follows the forecast for the hour at the bridge. The animals are drawings of kinds that live on the river, chosen for the place, the season and the time of day. They are not sightings.</p>
 <h3>How good are the times?</h3>
 <p>They are estimates, worked out from Environment Agency river gauges. High water is usually within 15 minutes, and can be 30 minutes out. Low water and strong wind or rain can make it worse. Heights are above the usual lowest tide at that bridge.</p>
 <p><b>Do not use this for boating, or to decide whether the foreshore or a towpath is safe.</b> Use the <a id="official" target="_blank" rel="noopener" href="https://easytide.admiralty.co.uk/">official tide tables</a>.</p>
@@ -113,9 +115,9 @@ body:has(#atlas[open]){overflow:hidden}
 <button class="done" id="done">Done</button>
 <p>Station locations powered by <a href="https://tfl.gov.uk/info-for/open-data-users/" target="_blank" rel="noopener">TfL Open Data</a>. Red indicates Tube, orange indicates London Overground.</p>
 </dialog>
-<script src="tides.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="widget.js?v=4"></script>
-<script src="river.js?v=4"></script><script src="illustration.js?v=4"></script><script src="replay.js?v=4"></script><script>start();openDayLink()</script>
+<script src="tides.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="widget.js?v=5"></script>
+<script src="river.js?v=5"></script><script src="scenery.js?v=5"></script><script src="illustration.js?v=5"></script><script src="replay.js?v=5"></script><script>start();openDayLink()</script>
 </body>
 </html>

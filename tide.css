@@ -72,3 +72,19 @@ dialog{border:1px solid var(--line)}dialog h2,dialog h3{font:normal 27px Georgia
 #astro{line-height:1.85;padding-block:13px}
 #birdRecords{font-size:13px;padding-top:15px}
 @media(max-width:380px){#actions{gap:4px;padding-inline:2%}#actions button{font-size:12px;padding-inline:4px}}
+
+/* The buttons look 34 high and take a touch 44 high. */
+#actions{gap:6px;padding:4px 5% 8px;align-items:center;justify-content:center}
+#actions button,#actions #runDay,#actions #june{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;min-height:44px;padding:0 12px;border:5px solid transparent;border-width:5px 0;border-radius:17px / 22px;background:#1d1c1a;background-clip:padding-box;color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap}
+#actions #runDay{background:#ffbc69;background-clip:padding-box;color:#080808;font-weight:600}
+#actions #june{color:#ffcd91}
+#actions #options{padding:0 9px}#actions #returnNow{flex:0 1 auto;padding-inline:18px}
+#runDay .going,.playing #runDay .still{display:none}.playing #runDay .going{display:block}
+#actions button[hidden]{display:none}
+#actions button:hover{background-color:#2d2b27}#actions #runDay:hover{background-color:#ffcb8a}
+.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ic .solid{fill:currentColor;stroke:none}
+.lit{opacity:var(--lit)}
+@media(max-width:400px){#actions,#actions:has(#june:not([hidden])){gap:4px;padding-inline:2%}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:8px;font-size:12px;gap:4px}.ic{width:15px;height:15px}}
+@media(max-width:355px){#actions{flex-wrap:nowrap}}
+@media(max-width:380px){body:not(.replaying) #june span{display:none}}
+@media(max-width:345px){#actions,#actions:has(#june:not([hidden])){gap:3px}#actions button,#actions #runDay,#actions #june,#actions:has(#june:not([hidden])) button{padding-inline:6px}}

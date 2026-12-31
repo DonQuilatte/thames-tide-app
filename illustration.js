@@ -23,19 +23,20 @@ function illustrate(ms){
  const text=(x,y,s,size=12,font='Arial,sans-serif',extra='')=>'<text x="'+x+'" y="'+y+'" fill="'+ink+'" font-family="'+font+'" text-anchor="'+(x>200?'end':'start')+'" font-size="'+size+'" '+extra+'>'+String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>'
  const cap=(x,y,s)=>text(x,y,s,10,'Menlo,monospace','letter-spacing="1"')
  const trend=playback?.turnLabel||m.way.split(' ')[0],flowText=!m.current?'Unavailable':m.current.bars<=1?'Slack water':['','','Gentle','Moderate','Strong'][m.current.bars]+(m.current.out?' seaward':' upstream')
- const weather=[m.sky?.[2],m.wind].filter(Boolean).join('  /  ')
- const dim=m.sky?.[0]>=3?.32:m.sky?.[0]===2?.15:0
+ const H=.9*(376-86*r),air=weatherAt(now),edge=(({m,up,down})=>Math.min(m-up,down-m))(sun(now)),z=clamp((edge+48)/95)
+ const weather=[weatherWord(air?.code),m.sky?.[2],m.wind].filter(Boolean).join('  /  ')
  if(!playback||playback.running&&!playback.hold)flow+=Math.min(.1,(ms-lastFrame)/1000)*(trend==='Falling'?-23:23)
  const title=bridge.toUpperCase()
  const caption=playback?.isJune&&visit>=2.36&&visit<(species?8.02:8.22)
  const dateNote=species?'Seen nearby on 17 August 2026':wagtailDate()
  const badge=caption?'<g opacity="'+clamp((visit-2.36)*4)+'"><text x="200" y="304" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#ffbc69">'+kinds[species]+'</text><text x="200" y="328" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#fff9ed">'+dateNote+'</text></g>':''
- $id('panorama').innerHTML='<rect width="400" height="358" fill="#080808"/><g transform="scale(1 .9)">'+sky+'</g><rect width="400" height="'+(.9*(376-86*r))+'" fill="#85939f" opacity="'+dim+'"/>'+
+ $id('panorama').innerHTML='<rect width="400" height="358" fill="#080808"/><g transform="scale(1 .9)">'+sky+'</g>'+weatherSky(air,z,H,t)+landmarks(z,H,air)+weatherAir(air,z,H,t)+
  cap(24,40,title)+cap(376,40,(playback?'REPLAY / ':'')+clock.format(now))+'<path d="M24 63H376" stroke="'+ink+'" opacity=".3"/>'+
  cap(24,90,playback?.isJune?'SUMMER / PREDICTED':'PREDICTED TIDE')+text(376,90,weather)+
  text(24,144,m.height,43,'Georgia,serif','letter-spacing="-1"')+text(376,126,trend,19,'Georgia,serif')+
  text(24,166,'Local tide height')+text(376,151,flowText+' (est.)')
  // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
+ $id('visitors').innerHTML=passing(ms,H,air)
  const [frame,rest]=river(t,r).split('<g id="donHere"></g>'),outer='<g transform="translate(-70 0) scale(.9)">'
  $id('donFrame').setAttribute('transform','translate(-70 0) scale(.9) '+frame.match(/transform="([^"]+)"/)[1])
  $id('foreground').innerHTML=outer+frame+rest+'</g>'+badge
