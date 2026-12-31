@@ -34,11 +34,13 @@ function illustrate(ms){
  cap(24,40,title)+cap(376,40,(playback?'REPLAY / ':'')+clock.format(now))+'<path d="M24 63H376" stroke="'+ink+'" opacity=".3"/>'+
  cap(24,90,playback?.isJune?'SUMMER / PREDICTED':'PREDICTED TIDE')+text(376,90,weather)+
  text(24,144,m.height,43,'Georgia,serif','letter-spacing="-1"')+text(376,126,trend,19,'Georgia,serif')+
- text(24,166,'Local tide height')+text(376,151,flowText+' (est.)')+
- '<g transform="translate(-70 0) scale(.9)">'+river(t,r)+'</g>'+badge
+ text(24,166,'Local tide height')+text(376,151,flowText+' (est.)')
+ // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
+ const [frame,rest]=river(t,r).split('<g id="donHere"></g>'),outer='<g transform="translate(-70 0) scale(.9)">'
+ $id('donFrame').setAttribute('transform','translate(-70 0) scale(.9) '+frame.match(/transform="([^"]+)"/)[1])
+ $id('foreground').innerHTML=outer+frame+rest+'</g>'+badge
  donkey.querySelector('#earLeft').setAttribute('transform',ears.left)
  donkey.querySelector('#earRight').setAttribute('transform',ears.right)
- $id('donHere').replaceWith(donkey)
  const astro=times+'<br><em>'+lunarInfo.desc+'</em><br>'+lunarInfo.when
  if($id('astro').innerHTML!==astro)$id('astro').innerHTML=astro
  lastFrame=ms
