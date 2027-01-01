@@ -371,11 +371,15 @@ const RIVER_DATA = {
       "high": 141
     }
   ],
+  "rises": {
+    "low": [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 16, 17, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 23, 23, 23, 23, 23, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25],
+    "high": [0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 36, 37, 38, 40, 41, 43, 44, 45, 47, 48, 50, 51, 52, 54, 55, 57, 58, 59, 61, 62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 80, 81, 83, 85, 87, 88, 90, 92, 94, 95, 97, 99, 101, 102, 104, 106, 107, 109, 111, 112, 114, 116, 117, 119, 121, 122, 124, 126, 127, 129, 131, 132, 134, 136, 137, 139, 141]
+  },
   "method": [
     "Blue shows where a high spring tide could reach beyond its 2026 outline. Spring tides happen roughly twice a month. Small changes can be hard to see. Zoom in along the banks.",
-    "Best and worst are two examples, not limits. We use the lower end of a low emissions scenario (RCP2.6, 5th percentile) and the upper end of a high emissions scenario (RCP8.5, 95th percentile). We estimate changes from 2026 between published UKCP18 values for London. The 2126 example extends the trend between 2100 and 2200 and is especially uncertain.",
+    "Best and worst are two examples, not limits. We use the lower end of a low emissions scenario (RCP2.6, 5th percentile) and the upper end of a high emissions scenario (RCP8.5, 95th percentile). We estimate changes from 2026 between published UKCP18 values for London. Years after 2100 follow the trend between 2100 and 2200 and are especially uncertain.",
     "We add the same rise at each bridge to mean high water springs. Heights above Ordnance Datum are 4.12 m at Hammersmith, 4.13 m at Kew, 4.06 m at Chelsea (using Victoria Railway Bridge) and 3.90 m at London Bridge.",
-    "Water must have a route from the Thames across the mapped ground. The 1 m terrain survey has a vertical error of about 15 cm, greater than the two smallest rises. It can miss narrow walls. This comparison leaves out storm surges, river flows, drainage, barrier operations and future defences. Never use it for safety or property decisions.",
+    "Water must have a route from the Thames across the mapped ground. The 1 m terrain survey has a vertical error of about 15 cm, greater than the smallest rises. It can miss narrow walls. This comparison leaves out storm surges, river flows, drainage, barrier operations and future defences. Never use it for safety or property decisions.",
     "© Environment Agency copyright and/or database right 2022. All rights reserved."
   ],
   "mapSources": [

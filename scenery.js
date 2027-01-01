@@ -198,14 +198,14 @@ let guest=null,nextGuest=null,lastGuest='',openedAt=null,opening=true,lastPass=0
 function passing(ms,H,w){
  const s=ms/1000
  mood=CALM;guestAge=-1
- if(playback){if(openedAt)endGuest();openedAt=null;return ''}
+ if(playback){closeFact();if(openedAt)endGuest();openedAt=null;return ''}
  // Coming back after a minute, or to another place, is like opening it.
  if(openedAt===null||ms-lastPass>6e4||openedAt.place!==bridge){openedAt={place:bridge,s};opening=true;endGuest();nextGuest=s+3+7*Math.random();lookForGuests()}
  lastPass=ms
  // None during a flood notice or when flood information is missing, so that the river never looks calm and safe then.
- if(floodNow().state!=='none'){endGuest();return ''}
+ if(floodNow().state!=='none'){closeFact();endGuest();return ''}
  const at=sun(Date.now()),c={H,day:at.day,night:!at.day,fly:!['storm','fog'].includes(w?.kind),month:new Date().getMonth()}
- if(riverFact&&s-riverFact.at>60)riverFact=null
+ if(riverFact&&s-riverFact.at>60&&!factHeld())riverFact=null
  if(!guest&&!riverFact&&s>=nextGuest){
   const near=seenNear[bridge]
   // A slow answer may take until the tenth second. After that somebody passes without words.
@@ -222,8 +222,10 @@ function passing(ms,H,w){
  if(riverFact){
   // It waits while something is over the picture, and starts again if it was covered. It counts only when it was shown to its end.
   const saved=disk.get('riverFact',0),turn=Number.isSafeInteger(saved)&&saved>=0?saved%RIVER_FACTS.length:0
-  riverFact.time=captionClear()?riverFact.time+Math.min(1,s-riverFact.at):-.7;riverFact.at=s
-  riverFact.words=riverFact.time>=0?RIVER_FACTS[turn]:null
+  // Its time stands still while its bubble is open.
+  if(!factHeld())riverFact.time=captionClear()?riverFact.time+Math.min(1,s-riverFact.at):-.7
+  riverFact.at=s;riverFact.turn=turn
+  riverFact.words=factHeld()||riverFact.time>=0?RIVER_FACTS[turn]:null
   if(riverFact.time>=9){riverFact=null;disk.set('riverFact',(turn+1)%RIVER_FACTS.length);nextGuest=s+20+25*Math.random()}
  }
  if(!guest)return ''
@@ -247,4 +249,23 @@ function captionClear(){
  const r=$id('bridgeHero').getBoundingClientRect()
  return r.height>0&&r.bottom<=innerHeight+4&&r.bottom>=48
 }
+// The bubble of a fact: what is behind it, and its source.
+function factHeld(){return !$id('factBubble').hidden}
+function openFact(){
+ const fact=riverFact?.words&&RIVER_DATA.facts[riverFact.turn]
+ if(!fact)return
+ $id('factName').textContent=fact.title;$id('factNote').textContent=fact.note
+ $id('factSource').textContent='Source: '+fact.source.label;$id('factSource').href=fact.source.url
+ $id('factBubble').hidden=false;$id('factBubble').scrollTop=0;$id('factOpen').setAttribute('aria-expanded','true');$id('factBubble').focus({preventScroll:true})
+}
+function closeFact(){
+ if(!factHeld())return
+ const inside=$id('factBubble').contains(document.activeElement)
+ $id('factBubble').hidden=true;$id('factOpen').setAttribute('aria-expanded','false')
+ if(inside)$id('factOpen').focus({preventScroll:true})
+}
+$id('factOpen').onclick=()=>factHeld()?closeFact():openFact()
+$id('factClose').onclick=closeFact
+addEventListener('keydown',e=>{if(e.key==='Escape')closeFact()})
+addEventListener('click',e=>{if(factHeld()&&!e.target.closest('#factBubble,#factOpen')){closeFact();e.preventDefault();e.stopPropagation()}},true)
 function endGuest(){if(riverFact){riverFact.time=-.7;riverFact.words=null}if(guest){guest=null;visit=shake=-1}}

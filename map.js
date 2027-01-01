@@ -107,17 +107,10 @@ class RiverPane{
   if(!this.model)return
   this.hold()
   const {model:m,box,port,z,at,k,ms,full}=this,light=lightNow(ms),px=k*Math.min(3,devicePixelRatio||1)
-  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,box,port,z,at,px,light,pinnedEvent(ms)?.label])
+  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,!!m.scenario,box,port,z,at,px,light,pinnedEvent(ms)?.label])
   if(key!==this.key){
    this.key=key
    const c=tapCanvas(this.ground,port.w,port.h,px),n=tapCanvas(this.names,port.w,port.h,px),r=drawGround(c,n,px,m,box,port,z,at,full?box.w:0,ms)
-   // The raster is the same square and orientation as the full bridge drawing.
-   // Keep it below names and markers, and cache it between animation frames.
-   if(full&&this.rise){
-    const side=box.w*z
-    c.setTransform(px,0,0,px,0,0)
-    c.drawImage(this.rise,port.w/2-at[0]*side,port.h/2-at[1]*side,side,side)
-   }
    this.crews=r.crews;this.light=light;this.hits=r.hits.filter(h=>h.detail&&h.x>-9&&h.x<port.w+9&&h.y>-9&&h.y<port.h+9)
    const words=JSON.stringify(this.hits.map(h=>h.detail.title))
    if(words!==this.words){this.words=words;this.list.replaceChildren(...this.hits.map((h,i)=>{const b=make('button',h.detail.title);b.onclick=()=>openSheet(this.hits[i].detail);return b}))}
@@ -135,7 +128,9 @@ class RiverPane{
   if(!this.key||!this.ground.width||!this.names.width||!this.el.checkVisibility())return
   const {port,k}=this,px=k*Math.min(3,devicePixelRatio||1),c=tapCanvas(this.canvas,port.w,port.h,px)
   c.setTransform(1,0,0,1,0,0);c.drawImage(this.ground,0,0);c.setTransform(px,0,0,px,0,0)
-  if(this.crews&&!this.risePath)drawCrews(c,this.crews,port,this.light)
+  // The water is the same square as the full drawing. It lies over the ground and under the names, so a new year needs no new map.
+  if(this.rise){const side=this.box.w*this.z;c.drawImage(this.rise.canvas,port.w/2-this.at[0]*side,port.h/2-this.at[1]*side,side,side)}
+  if(this.crews&&!this.riseGeo)drawCrews(c,this.crews,port,this.light)
   if(!this.full){const f=c.createLinearGradient(0,0,0,port.h);[[0,1],[.14,.02],[.75,0],[1,1]].forEach(([a,v])=>f.addColorStop(a,'rgba(8,8,8,'+v+')'));c.fillStyle=f;c.fillRect(0,0,port.w,port.h)}
   c.setTransform(1,0,0,1,0,0);c.drawImage(this.names,0,0)
  }
@@ -174,13 +169,19 @@ class RiverPane{
 // ---- The full screen.
 const atlas=$id('atlas'),atlasPane=new RiverPane($id('bigMap'),true),pagePane=new RiverPane($id('map'),false)
 riverCredits()
-let horizon=null,highCase=false
-for(const entry of RIVER_DATA.horizons){
- const b=document.createElement('button')
- b.textContent=entry.years+' years'
- b.onclick=()=>{horizon=entry;drawAtlas()}
+// The flood scenarios: how many years after 2026, or null when they are away, and which of the two cases.
+let years=null,highCase=false
+const riseCm=()=>RIVER_DATA.rises[highCase?'high':'low'][years]
+for(const [n,name] of [[0,'2026'],...RIVER_DATA.horizons.map(h=>[h.years,h.years+' yrs'])]){
+ const b=make('button',name)
+ b.setAttribute('aria-label',n?n+' years':'2026, now')
+ b.style.setProperty('--at',n/100);b.dataset.years=n
+ b.onclick=()=>{years=n;drawAtlas()}
  $id('horizons').append(b)
 }
+// A finger can move more often than the screen is drawn.
+let riseDue=0
+$id('riseYears').oninput=e=>{years=+e.target.value;if(!riseDue)riseDue=requestAnimationFrame(()=>{riseDue=0;drawAtlas()})}
 $id('riseLow').onclick=()=>{highCase=false;drawAtlas()}
 $id('riseHigh').onclick=()=>{highCase=true;drawAtlas()}
 function foldRise(folded){
@@ -191,57 +192,85 @@ function foldRise(folded){
 $id('riseFold').onclick=()=>{foldRise(!$id('riseControls').hidden);drawAtlas()}
 $id('riseShow').onclick=()=>{
  foldRise(false)
- horizon=RIVER_DATA.horizons[0];highCase=false;drawAtlas();$id('riseHide').focus()
+ years=RIVER_DATA.horizons[0].years;highCase=false;drawAtlas();$id('riseHide').focus()
 }
-$id('riseHide').onclick=()=>{horizon=null;drawAtlas();$id('riseShow').focus()}
+$id('riseHide').onclick=()=>{years=null;drawAtlas();$id('riseShow').focus()}
 $id('riseMethod').onclick=()=>{openSettings('credits');$id('floodCredits').previousElementSibling.scrollIntoView({block:'start'})}
-atlas.addEventListener('close',()=>{horizon=null;loadRise(null)})
-function loadRise(path){
- if(atlasPane.risePath===path)return
- atlasPane.risePath=path;atlasPane.rise=null;atlasPane.key=''
- if(!path)return
+atlas.addEventListener('close',()=>{years=null;loadRise(null)})
+// Each pixel of the file holds the rise, in cm, at which the Thames gets there. 0 is river today and 255 is never.
+class RiseMap{
+ constructor(img){
+  const side=this.side=img.naturalWidth,n=side*side,c=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
+  c.canvas.width=c.canvas.height=side;c.drawImage(img,0,0)
+  const px=c.getImageData(0,0,side,side).data,when=this.when=new Uint8Array(n)
+  for(let i=0;i<n;i++)when[i]=px[i*4]
+  // The highest value within two pixels. Where that is still dry, the pixel is on the shoreline and is brighter.
+  const spread=from=>{
+   const to=new Uint8Array(n)
+   for(let y=0,i=0;y<side;y++)for(let x=0;x<side;x++,i++)to[i]=y&&x&&y<side-1&&x<side-1?Math.max(from[i],from[i-1],from[i+1],from[i-side],from[i+side]):255
+   return to
+  }
+  this.shore=spread(spread(when));this.canvas=c.canvas;this.c=c;this.picture=c.createImageData(side,side);this.ink=new Uint32Array(this.picture.data.buffer);this.cm=-1
+ }
+ paint(cm){
+  if(cm===this.cm)return
+  this.cm=cm
+  const {when,shore,ink}=this
+  for(let i=0;i<ink.length;i++)ink[i]=!when[i]||when[i]>cm?0:shore[i]>cm?0xf2ffe44d:0xa6f8ae1b
+  this.c.putImageData(this.picture,0,0)
+ }
+}
+function loadRise(geo){
+ if(atlasPane.riseGeo===geo)return
+ atlasPane.riseGeo=geo;atlasPane.rise=null
+ if(!geo)return
  const img=new Image()
  $id('riseLegend').textContent='Loading layer…'
  img.onload=img.onerror=()=>{
-  if(atlasPane.risePath!==path)return
-  if(img.naturalWidth)atlasPane.rise=img
-  $id('riseLegend').textContent=atlasPane.rise?'Extra reach vs 2026 high spring tide':'Layer unavailable'
-  atlasPane.key='';atlasPane.draw()
+  if(atlasPane.riseGeo!==geo)return
+  if(img.naturalWidth)atlasPane.rise=new RiseMap(img)
+  else $id('riseLegend').textContent='Layer unavailable'
+  drawAtlas()
  }
- img.src=path
+ img.src='rise/rise-'+geo+'.png'
 }
 function updateRise(geo){
  const available=RIVER_DATA.bridges[bridge]===geo&&!!geo
- if(!available)horizon=null
- $id('riseShow').hidden=!available||!!horizon
- $id('riseShow').setAttribute('aria-expanded',String(!!horizon))
- $id('risePanel').hidden=!horizon
- $id('riverTime').hidden=!!horizon
- if(!horizon){loadRise(null);return}
- const {years,year,low,high}=horizon
+ if(!available)years=null
+ const on=years!==null
+ $id('riseShow').hidden=!available||on
+ $id('riseShow').setAttribute('aria-expanded',String(on))
+ $id('risePanel').hidden=!on
+ $id('riverTime').hidden=on
+ if(!on){loadRise(null);return}
+ const year=2026+years,cm=riseCm(),[low,high]=['low','high'].map(s=>RIVER_DATA.rises[s][years]),slider=$id('riseYears')
  $id('riseYear').textContent=year
- $id('riseTitle').textContent=$id('riseControls').hidden?(highCase?'Worst +'+high:'Best +'+low)+' cm':'Flood scenarios'
+ $id('riseTitle').textContent=$id('riseControls').hidden?(highCase?'Worst +':'Best +')+cm+' cm':'Flood scenarios'
  $id('riseLow').textContent='Best case +'+low+' cm'
  $id('riseHigh').textContent='Worst case +'+high+' cm'
  $id('riseNote').textContent=(year>2100?'Exploratory':'Illustration')+', not a flood warning'
- for(const [i,b] of [...$id('horizons').children].entries())b.setAttribute('aria-pressed',String(RIVER_DATA.horizons[i]===horizon))
+ if(+slider.value!==years)slider.value=years
+ slider.style.setProperty('--at',years/100)
+ slider.setAttribute('aria-valuetext',years+' years, '+year+', plus '+cm+' cm')
+ for(const b of $id('horizons').children)b.setAttribute('aria-pressed',String(+b.dataset.years===years))
  $id('riseLow').setAttribute('aria-pressed',String(!highCase))
  $id('riseHigh').setAttribute('aria-pressed',String(highCase))
- loadRise('rise/rise-'+geo+'-'+years+'-'+(highCase?'high':'low')+'.png')
+ loadRise(geo)
+ if(atlasPane.rise){atlasPane.rise.paint(cm);$id('riseLegend').textContent=cm?'Extra reach vs 2026 high spring tide':'Same reach as 2026'}
 }
 pagePane.onMap=openAtlas
-function openAtlas(){atlasPane.reset();atlas.showModal();atlas.focus();drawAtlas()}
+function openAtlas(){years=null;atlasPane.reset();atlas.showModal();atlas.focus();drawAtlas()}
 const mapModel=()=>window.bridgeDisplay.model
 function drawAtlas(){
  if(!atlas.open||document.hidden)return
  const m=mapModel(),ms=shownTime()
  updateRise(m.geo)
- atlasPane.show(horizon?{...m,scenario:true}:m,null,1,ms)
+ atlasPane.show(years!==null?{...m,scenario:true}:m,null,1,ms)
  $id('riverName').textContent=bridge
  $id('riverTime').textContent=[playback?'Replay':'Now',clock.format(ms),m.height==='–'?'':m.height+' predicted'].filter(Boolean).join(' · ')
  $id('riverKey').innerHTML=(m.layers&1?'<span class="crimeInk"><svg viewBox="0 0 20 20"><path d="M10 1L19 10L10 19L1 10Z"/></svg>Crime</span>':'')+(m.layers&2?'<span class="wildInk"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/></svg>Wildlife</span>':'')
- const f=floodNow();$id('riverFlood').hidden=!f.level;$id('riverFlood').textContent=f.level?(horizon?'Now · ':'')+f.title:'';$id('riverFlood').className='riverFlood '+f.level
- $id('mapPlay').hidden=!playback||!!horizon
+ const f=floodNow();$id('riverFlood').hidden=!f.level;$id('riverFlood').textContent=f.level?(years!==null?'Now · ':'')+f.title:'';$id('riverFlood').className='riverFlood '+f.level
+ $id('mapPlay').hidden=!playback||years!==null
  if(playback){const on=playback.running;if($id('mapPlay').dataset.on!==String(on)){$id('mapPlay').dataset.on=on;$id('mapPlay').innerHTML=svgIcon(on?PAUSE:PLAY);$id('mapPlay').setAttribute('aria-label',on?'Pause':'Play')}}
 }
 $id('mapClose').onclick=()=>atlas.close()

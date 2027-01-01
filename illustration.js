@@ -9,6 +9,9 @@ function syncScene(){
  scale=$id('chartClip').clientWidth/342
  if(!detail&&!playback)illustrate(performance.now())
 }
+// The date and time on the picture: "Fri 1 Jan · 10:37". A replay has less room, and its day is in the panel below.
+const weekdays=fmt({weekday:'short'}),dayMonth=fmt({day:'numeric',month:'short'})
+const dated=t=>(playback?'Replay · ':weekdays.format(t)+' ')+dayMonth.format(t)+' · '+clock.format(t)
 // The words keep their size on every phone. Returns where they end in the drawing, or 0 if they need a place of their own.
 let written='',wordsEnd=0
 new ResizeObserver(()=>{written=''}).observe($id('words'))
@@ -38,7 +41,7 @@ function illustrate(ms){
  const root=parseFloat(getComputedStyle(document.documentElement).fontSize)/16,wide=$id('bridgeHero').clientWidth||400
  // Under the river, below its ripples, is the room for the words about a guest. When the tide is low there is little black left there, so the drawing is taller then.
  const room=playback?0:Math.max(0,Math.round(H+34+46*root*400/wide-358))
- const bottom=write([m.place??bridge,(playback?'Replay · ':'')+clock.format(now),playback?.isJune?'Summer day':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
+ const bottom=write([m.place??bridge,dated(now),playback?.isJune?'Summer day':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
  // Large text goes above the drawing, on the ground colour.
  // On a narrow phone the words need more of the sky, so there is more sky above the drawing.
  const extra=Math.max(0,Math.round(bottom-168)),W=bottom>0?skyWords(edge,r,air?.code,bottom,extra):null,box='0 '+-extra+' 400 '+(358+extra+room),art=$id('bridgeArt')
@@ -48,7 +51,11 @@ function illustrate(ms){
  // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
  $id('visitors').innerHTML=passing(ms,H,air)
  const told=caption?[kinds[species],'Spotted nearby '+ago(species?'2026-08-17':'2026-12-27')]:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
- sign.style.opacity=!told?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):clamp(Math.min(riverFact.time,9-riverFact.time)*2)
+ sign.style.opacity=!told?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):factHeld()?1:clamp(Math.min(riverFact.time,9-riverFact.time)*2)
+ const fact=!!told&&!caption&&!guest,tap=$id('factOpen')
+ sign.classList.toggle('fact',fact)
+ if(tap.hidden===fact)tap.hidden=!fact
+ if(fact)tap.setAttribute('aria-label','About this: '+told.join('. '))
  // The last words stay while they fade, and then go, so that a screen reader finds none.
  if(told){sign.hidden=false;if(sign.firstChild.textContent!==told[0]||sign.lastChild.textContent!==told[1]){sign.firstChild.textContent=told[0];sign.lastChild.textContent=told[1]}}else sign.hidden=true
  const [frame,rest]=river(t,r).split('<g id="donHere"></g>'),outer='<g transform="translate(-70 0) scale(.9)">'

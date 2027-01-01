@@ -36,11 +36,11 @@ with sync_playwright() as p:
     assert pg.title()=='Tidal Affairs'
     click('#map canvas',position={'x':65,'y':52})
     click('#riseShow')
-    pg.wait_for_function("atlasPane.rise!==null")
+    pg.wait_for_function("atlasPane.rise?.cm===6")
     snap('best')
     click('#horizons button:last-child')
     click('#riseHigh')
-    pg.wait_for_function("atlasPane.rise?.src.includes('100-high')")
+    pg.wait_for_function("atlasPane.rise?.cm===141")
     snap('worst')
     click('#riseFold')
     assert ev("$id('riseControls').hidden && $id('riseTitle').textContent.includes('+141 cm') && !!atlasPane.rise")
@@ -118,20 +118,40 @@ with sync_playwright() as p:
       return '38/38 fact rotation and wrap, warning, map, Credits, Settings, scrolled away, links'
     }""")
     print(result,flush=True)
+    # A tap on a fact opens its bubble, and the fact stays while it is open.
+    ev("()=>{scrollTo(0,0);disk.set('riverFact',3);endGuest();nextGuest=Infinity;riverFact={time:-.7,at:performance.now()/1000,words:null}}")
+    pg.wait_for_function("getComputedStyle($id('guest')).opacity==='1'")
+    snap('fact')
+    ev("riverFact.time=8.4")
+    click('#factOpen')
+    pg.wait_for_timeout(1500)
+    got=ev("[$id('factName').textContent,$id('factNote').textContent,$id('factSource').textContent,$id('factSource').href,$id('guest').firstChild.textContent,getComputedStyle($id('guest')).opacity,disk.get('riverFact',0)]")
+    want=ev("(f=>[f.title,f.note,'Source: '+f.source.label,new URL(f.source.url).href,f.title,'1',3])(RIVER_DATA.facts[3])")
+    assert got==want,got
+    snap('bubble')
+    assert ev("RIVER_DATA.facts.every((f,i)=>{riverFact.turn=i;openFact();const b=$id('factBubble'),r=b.getBoundingClientRect(),h=$id('bridgeHero').getBoundingClientRect();return b.scrollHeight<=b.clientHeight&&b.scrollWidth<=b.clientWidth&&r.top>=h.top&&$id('factNote').textContent===f.note})"),'a bubble is too full'
+    pg.keyboard.press('Escape')
+    assert ev("$id('factBubble').hidden&&document.activeElement===$id('factOpen')")
+    ev("riverFact.time=5");click('#factOpen');pg.mouse.click(200,100)
+    assert ev("$id('factBubble').hidden&&!document.querySelector('dialog[open]')"),'a tap beside the bubble only closes it'
+    click('#factOpen');click('#factClose')
+    pg.wait_for_function("riverFact===null&&disk.get('riverFact',0)===4&&$id('factOpen').hidden")
+    print('fact bubble',flush=True)
     for i,(name,geo) in enumerate(ev("Object.entries(RIVER_DATA.bridges)")):
         ev("n=>choose(n)",name)
         pg.wait_for_function("g=>mapModel().geo===g",arg=geo)
         ev("openAtlas()")
         click('#riseShow')
-        for n,years,year,low,high in [(1,20,2046,6,18),(2,50,2076,14,57),(3,100,2126,25,141)]:
+        for n,years,year,low,high in [(1,0,2026,0,0),(2,20,2046,6,18),(3,50,2076,14,57),(4,100,2126,25,141)]:
             click(f'#horizons button:nth-child({n})')
             for side,cm in [('Low',low),('High',high)]:
                 click('#rise'+side)
-                pg.wait_for_function("s=>atlasPane.rise?.src.endsWith(s)",arg=f'rise-{geo}-{years}-{side.lower()}.png')
+                pg.wait_for_function("([g,cm])=>atlasPane.riseGeo===g&&atlasPane.rise?.cm===cm",arg=[geo,cm])
+                assert ev("+$id('riseYears').value")==years
                 assert ev("document.querySelector('#riseYear').textContent")==str(year)
                 assert str(cm)+' cm' in pg.locator('#cases [aria-pressed=true]').inner_text()
-                assert ev("atlasPane.rise.naturalWidth===1536&&atlasPane.model.scenario&&$id('riverTime').hidden")
-                if n==2 and side=='High':snap(geo+'-50')
+                assert ev("atlasPane.rise.side===1536&&atlasPane.model.scenario&&$id('riverTime').hidden")
+                if n==3 and side=='High':snap(geo+'-50')
         click('#atlas .more')
         pg.wait_for_function("atlasPane.z>1.5")
         pg.mouse.move(219,310);pg.mouse.down();pg.mouse.move(136,284,steps=6);pg.mouse.up()
@@ -139,13 +159,36 @@ with sync_playwright() as p:
         click('#riseHide')
         assert ev("!atlasPane.rise&&!$id('riverTime').hidden&&atlasPane.z>1")
         click('#mapClose')
-        print("6/6, pan and zoom",name,flush=True)
+        print("8/8, pan and zoom",name,flush=True)
     ev("n=>choose(n)","Hammersmith Bridge")
+    # The water must move while the finger is still down, with the number of wet pixels that scripts/flood/layers.py counted.
+    ev("openAtlas()")
+    click('#riseShow')
+    click('#riseHigh')
+    pg.wait_for_function("atlasPane.rise?.cm===18")
+    wet="atlasPane.rise.c.getImageData(0,0,1536,1536).data.reduce((n,v,i)=>n+(i%4===3&&v>0),0)"
+    assert ev(wet)==5350
+    r=ev("(()=>{const r=$id('riseYears').getBoundingClientRect();return [r.x+19,r.y+r.height/2,r.width-38]})()")
+    pg.mouse.move(r[0]+r[2]*.2,r[1]);pg.mouse.down()
+    seen=[]
+    for at in range(20,101,5):
+        pg.mouse.move(r[0]+r[2]*at/100,r[1])
+        pg.wait_for_function("atlasPane.rise.cm===riseCm()&&$id('riseYear').textContent==2026+years")
+        seen.append(ev("[years,atlasPane.rise.cm]"))
+        if at==75:snap('drag')
+    assert ev(wet)==1615957,'pixels at the end'
+    pg.mouse.up()
+    assert all(abs(y-at)<=1 for (y,_),at in zip(seen,range(20,101,5))),seen
+    assert len({cm for _,cm in seen})==len(seen) and seen[-1]==[100,141],seen
+    pg.keyboard.press('ArrowLeft')
+    pg.wait_for_function("years===99&&atlasPane.rise.cm===riseCm()")
+    print('slider',seen,flush=True)
+    click('#mapClose')
     ev("() => {floodNow=()=>({state:'active',title:'Flood alert',level:'alert',lines:[]});openAtlas()}")
     click('#riseShow')
-    click('#horizons button:nth-child(2)')
+    click('#horizons button:nth-child(3)')
     click('#riseHigh')
-    pg.wait_for_function("atlasPane.rise?.src.includes('50-high')")
+    pg.wait_for_function("atlasPane.rise?.cm===57")
     assert "Now" in pg.inner_text('#riverFlood')
     for w,h in [(320,568),(844,390),(1280,800)]:
         pg.set_viewport_size({'width':w,'height':h})
@@ -162,8 +205,8 @@ with sync_playwright() as p:
     ctx.route("**/*",route)
     page.goto(url)
     page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,reject)=>setTimeout(()=>reject('registration timeout'),9500))])")
-    count=page.evaluate("async()=> (await (await caches.open('thames-tide-16')).keys()).filter(k=>k.url.includes('/rise/')).length")
-    assert count==24,count
+    count=page.evaluate("async()=> (await (await caches.open('thames-tide-17')).keys()).filter(k=>k.url.includes('/rise/')).length")
+    assert count==4,count
     ctx.set_offline(True)
     page.reload()
     page.wait_for_function('!!window.bridgeDisplay')
@@ -171,8 +214,8 @@ with sync_playwright() as p:
     page.click('#riseShow')
     page.click('#horizons button:last-child')
     page.click('#riseHigh')
-    page.wait_for_function("atlasPane.rise?.src.includes('100-high')")
-    print('offline reload and 24 cached layers, errors',errors,flush=True)
+    page.wait_for_function("atlasPane.rise?.cm===141")
+    print('offline reload and 4 cached layers, errors',errors,flush=True)
     assert not errors
     b.close()
 server.shutdown()

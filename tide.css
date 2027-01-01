@@ -62,14 +62,21 @@ option{background:#151514;color:#fff}
 #words .reading span:nth-child(3){grid-area:under;margin-top:1px}#words .end{grid-area:flow;text-align:right;padding-top:3px}
 .apart #words{position:static;padding-bottom:14px}.apart #words .reading{display:block}.apart #words .reading span{margin-top:4px}.apart #words :is(.trend,.end),.apart #words .pair span:last-child{text-align:left;margin-left:0}
 #guest{position:absolute;inset:auto 0 6px;margin:0;text-align:center;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}
+/* A fact about the river opens a bubble with its source. */
+#guest.fact b:after{content:"i";content:"i"/"";display:inline-block;box-sizing:border-box;width:1rem;height:1rem;margin-left:.4rem;border:1.5px solid;border-radius:50%;font:700 .6875rem/.8125rem system-ui,sans-serif;vertical-align:.15em}
+#factOpen{position:absolute;inset:auto 0 0;height:3.4rem;border:0;padding:0;background:none;border-radius:0 0 24px 24px}
+#factBubble{position:absolute;inset:auto 12px 3.5rem;box-sizing:border-box;max-width:22rem;max-height:calc(100% - 4.2rem);margin:0 auto;overflow:auto;padding:14px 16px 4px;border:1px solid #4a4945;border-radius:18px;background:#191917;color:var(--ink);font-size:.9375rem;line-height:1.35;text-align:left;outline:0;box-shadow:0 8px 30px #0009}
+#factBubble[hidden]{display:none}#factBubble strong{display:block;padding-right:34px;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}#factBubble p{margin:6px 0 0}
+#factSource{display:flex;align-items:center;min-height:44px;color:var(--amber)}
+#factClose{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink)}
 /* The replay */
 #dayPane{display:flex;flex-direction:column;gap:14px;min-width:0}
 .dayHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:.9375rem}.dayHead span{font-weight:500}#dayTime{color:var(--amber);font-variant-numeric:tabular-nums}
 #playCurve{display:block;width:100%;height:96px;overflow:visible}
-#scrub{--at:0;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:-10px 0;background:none;cursor:ew-resize;touch-action:pan-y}
-#scrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--amber) 0 0) 0/calc(19px + var(--at)*(100% - 38px)) 100% no-repeat #29282a}
-#scrub::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:38px;height:24px;margin-top:-9px;border-radius:12px;background:#fff;border:0}
-#scrub::-moz-range-track{height:6px;border-radius:3px;background:#29282a}#scrub::-moz-range-progress{height:6px;border-radius:3px;background:var(--amber)}#scrub::-moz-range-thumb{width:38px;height:24px;border-radius:12px;background:#fff;border:0}
+:is(#scrub,#riseYears){--at:0;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:-10px 0;background:none;cursor:ew-resize;touch-action:pan-y}
+:is(#scrub,#riseYears)::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--tone,var(--amber)) 0 0) 0/calc(19px + var(--at)*(100% - 38px)) 100% no-repeat #29282a}
+:is(#scrub,#riseYears)::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:38px;height:24px;margin-top:-9px;border-radius:12px;background:#fff;border:0}
+:is(#scrub,#riseYears)::-moz-range-track{height:6px;border-radius:3px;background:#29282a}:is(#scrub,#riseYears)::-moz-range-progress{height:6px;border-radius:3px;background:var(--tone,var(--amber))}:is(#scrub,#riseYears)::-moz-range-thumb{width:38px;height:24px;border-radius:12px;background:#fff;border:0}
 #turns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(3.8rem,100%),1fr));gap:9px}
 #turns button{border:0;border-radius:12px;background:var(--panel);color:var(--ink);min-height:56px;padding:6px 2px;font:.9375rem/1.25rem Georgia,serif;font-variant-numeric:tabular-nums}#turns button span{display:block;font:.8125rem/1.1875rem system-ui,sans-serif}
 #turns button:is(:hover,[aria-pressed=true]){color:var(--amber)}
@@ -145,8 +152,13 @@ optgroup{background:#151514;color:var(--soft);font-style:normal}
 #riseYear{margin-left:auto;color:var(--water)}
 #riseHide{width:44px;margin-right:-6px}
 #riseTools .riseChoice button{flex:1;background:#ffffff21;border-radius:12px;padding:0 3px}
-#riseTools [aria-pressed=true]{color:var(--ground);background:var(--water)!important}
-.riseChoice+.riseChoice{margin-top:5px}
+#riseTools .riseChoice [aria-pressed=true]{color:var(--ground);background:var(--water)!important}
+#riseYears{--tone:var(--water);display:block;margin:-6px 0 -12px}
+/* The marks stand under the middle of the slider's thumb, which is 38 wide. */
+#horizons{position:relative;height:44px;margin:0 19px 4px}
+#riseTools #horizons button{position:absolute;left:calc(var(--at)*100%);transform:translateX(-50%);align-items:flex-end;min-width:44px;padding-bottom:5px;white-space:nowrap;font-size:.8125rem;color:var(--ink)}
+#horizons button:before{position:absolute;content:"";top:9px;left:50%;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:currentColor}
+#riseTools #horizons [aria-pressed=true]{color:var(--water)}
 #riseLegend{color:var(--water);margin:9px 0 3px}
 #riseLegend:before{display:inline-block;content:"";background:currentColor;border-radius:2px;width:11px;height:11px;margin-right:6px}
 #riseNote{font-weight:700}.riseFoot{color:var(--soft)}#riseMethod{background:none;border:0;padding:0;min-height:44px;color:var(--amber);text-decoration:underline;font-size:inherit}
@@ -159,4 +171,4 @@ optgroup{background:#151514;color:var(--soft);font-style:normal}
 #risePanel.folded #riseTitle{font-size:.9375rem}
 #risePanel.folded .riseFoot{display:none}
 /* On the smallest phones the longest lines about the river need smaller letters to stay on one line, as in the iPhone app. */
-@container (max-width:300px){#guest span{font-size:.65rem}}
+@container (max-width:300px){#guest span{font-size:.65rem}#guest.fact b{font-size:1.0625rem}}
