@@ -20,7 +20,7 @@ const idOf=name=>phone.PLACES[name].id,mapped=name=>phone.kit.mapped(idOf(name))
 function contextFor(name,now=Date.now()){
   // Without a map there is little on Nearby, so its picture is shorter, as in the app.
   const short=name==="near"&&!mapped(bridge),family=name==="tides"||short?"large":"extraLarge",d=states[bridge]?.d??null;
-  return {state:{d,view:name?{name,spot:idOf(bridge)+family,at:now}:null,seen:!!kept.creditSeen},family,width:342,height:name==="tides"?290:short?358:554,now,locale:"en-GB",timeZone:"Europe/London",
+  return {water:true,state:{d,view:name?{name,spot:idOf(bridge)+family,at:now}:null,seen:!!kept.creditSeen},family,width:342,height:name==="tides"?290:short?358:554,now,locale:"en-GB",timeZone:"Europe/London",
     units:{temperature:"celsius",system:"uk",hours:24},settings:{option:bridge+(crime&&wild?" · Both":crime?" · Crime":wild?" · Wildlife":"")}};
 }
 const context=()=>contextFor(screen);
@@ -29,7 +29,7 @@ function tidesAt(id,now,from){
   const minutes=t=>Math.round(Date.parse(t)/60000),r=tideReply(id,now,from),h=r.tidalHeightOccurrenceList;
   return {t0:minutes(h[0].dateTime),h:h.map(x=>Math.round(100*x.height)),ext:r.tidalEventList.map(x=>[minutes(x.dateTime),Math.round(100*x.height),x.eventType?-1:1]),at:Math.round(now/60000)};
 }
-const withTides=(name,d)=>({w:null,s:[],a:null,fc:null,ft:null,fl:null,f:null,n:null,z:null,b:null,...d,...tidesAt(idOf(name),Date.now(),fresh(fix))});
+const withTides=(name,d)=>({w:null,s:[],a:null,fc:null,ft:null,fl:null,f:null,n:null,z:null,o:null,b:null,...d,...tidesAt(idOf(name),Date.now(),fresh(fix))});
 // The iPhone app also asks ADMIRALTY and the port. The first needs a key of one's own, and the second does not let a web page read it.
 const netFetch=window.fetch.bind(window);
 window.fetch=(url,o)=>/admiralty|pla\.co\.uk/.test(url)?Promise.resolve(new Response("",{status:404})):netFetch(url,{signal:AbortSignal.timeout?.(15000),...o});
@@ -72,8 +72,8 @@ function putTaps(root,ctx,map){
     const p=n.args.find(a=>a?.offset),{width,height}=n.args.find(a=>a?.type==="Rectangle").args[0];
     return {label:p.label,x:p.offset.x,y:p.offset.y,width,height,url:n.type==="Link"?n.args[0]:null};
   });
-  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
-  const names={"Weather source":"Conditions, details","Wildlife source":"Wildlife sightings, details","Crime data source":"Crime reports, details"};
+  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Water source":()=>openSheet(lists().water),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
+  const names={"Weather source":"Conditions, details","Wildlife source":"Wildlife sightings, details","Crime data source":"Crime reports, details","Water source":"Water, details"};
   const shown=screen||!map?nodes.filter(n=>screen||n.y+n.height>94):[{label:"Nearby",x:8,y:map.y,width:78,height:44,act:()=>go("near")}];
   box.replaceChildren(...shown.map(n=>{
     const act=n.act??ACTS[n.label],t=document.createElement(act?"button":"a");

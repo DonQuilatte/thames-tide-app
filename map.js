@@ -4,7 +4,8 @@ const PLUS='<path d="M10 4v12M4 10h12"/>',MINUS='<path d="M4 10h12"/>',CROSS='<p
 // How light it is, in eighths like the app: 0 at night, 1 by day.
 function lightNow(ms){const {up,down,m}=sun(ms);return Math.round(clamp((Math.min(m-up,down-m)+32)/64)*8)/8}
 const shownTime=()=>playback?playback.time:Date.now()
-const viewFor=(ms,more)=>({sheets:true,light:lightNow(ms),offence:phone.offence,...more})
+const ruler=document.createElement('canvas').getContext('2d')
+const viewFor=(ms,more)=>({sheets:true,light:lightNow(ms),grow:scale,measure:(s,font)=>{ruler.font=font;return ruler.measureText(s).width},offence:phone.offence,...more})
 // The next confirmed event that passes the bridge, in the coming 60 days.
 function pinnedEvent(ms){
  if(!eventsOn)return null
@@ -288,6 +289,16 @@ function openSheet(d){
  $id('sheetTitle').textContent=crime?'Crime':d.title
  if(crime)parts.push(make('h3',d.title,'big'))
  if(crime&&d.rows.length)parts.push(crimeMap(d))
+ // The Water sheet has parts, each with its sources under it.
+ for(const p of d.parts??[]){
+  const g=make('div','','group'),links=make('p','','sources'),list=make('dl')
+  for(const [k,v] of p.rows){const row=make('div');row.append(make('dt',k),make('dd',v));list.append(row)}
+  if(p.rows.length)g.append(list)
+  for(const s of p.text)g.append(make('p',s,p.small?'tiny':''))
+  for(const [name,url] of p.sources){const a=Object.assign(make('a',p.small?name:'Source: '+name),{href:url,target:'_blank',rel:'noopener'});links.append(a)}
+  if(p.small)g.append(links)
+  parts.push(make('h3',p.title),g);if(!p.small)parts.push(links)
+ }
  if(d.fact){const g=make('div','','group');g.append(make('p',d.fact));parts.push(g)}
  if(d.subtitle)parts.push(make('h3',d.subtitle))
  if(d.rows.length){const list=make('dl','','group');for(const [k,v] of d.rows){const row=make('div');row.append(make('dt',k),make('dd',String(v).replace(/([▲▼]) /g,'$1\u00a0')));list.append(row)}parts.push(list)}

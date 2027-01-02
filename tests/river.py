@@ -236,7 +236,7 @@ with sync_playwright() as p:
     ctx.route("**/*",route)
     page.goto(url)
     page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,reject)=>setTimeout(()=>reject('registration timeout'),9500))])")
-    count=page.evaluate("async()=> (await (await caches.open('thames-tide-19')).keys()).filter(k=>k.url.includes('/rise/')).length")
+    count=page.evaluate("async()=> (await (await caches.open('thames-tide-20')).keys()).filter(k=>k.url.includes('/rise/')).length")
     assert count==4,count
     ctx.set_offline(True)
     page.reload()
