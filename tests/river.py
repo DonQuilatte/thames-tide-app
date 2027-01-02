@@ -34,6 +34,37 @@ with sync_playwright() as p:
     assert not pg.locator('vite-error-overlay, #webpack-dev-server-client-overlay').count()
     print(pg.title(),ev('bridgeDisplay.model.geo'),flush=True)
     assert pg.title()=='Tidal Affairs'
+    # River places: one at a time on the first map, all of them on Nearby, and none with the switch off.
+    name="document.querySelector('#featured button:not(.gone) b').textContent"
+    for bridge in ev("Object.keys(RIVER_DATA.bridges)"):
+        ev("n=>choose(n)",bridge)
+        pg.wait_for_function("n=>riverAt.startsWith(n)&&!$id('featured').hidden",arg=bridge)
+        all_=ev("riverList.features.map(f=>f.detail.title)")
+        seen=[]
+        for _ in all_:
+            seen.append(ev(name))
+            assert ev("(()=>{const b=document.querySelector('#featured button:not(.gone)'),m=$id('map').getBoundingClientRect(),fits=e=>e.scrollWidth<=e.clientWidth;return fits(b.querySelector('b'))&&fits(b.querySelector('small'))&&[...b.children].every(e=>{const r=e.getBoundingClientRect();return r.left>=m.left-1&&r.right<=m.right+1})})()"),seen
+            ev("document.activeElement.blur();nextFeature()")
+        assert len(all_)>1 and sorted(seen)==sorted(all_) and ev(name)==seen[0],seen
+        ev("go('near')")
+        assert ev("$id('featured').hidden&&$id('places').querySelectorAll('.event').length===4")
+        click('#places .all')
+        assert ev("$id('places').querySelectorAll('.event').length===phone.river(idOf(bridge),342,129).places.length")
+        ev("go(null)")
+    ev("n=>choose(n)","Hammersmith Bridge")
+    pg.wait_for_function("!$id('featured').hidden")
+    snap('place')
+    want=ev(name)
+    click('#featured button:not(.gone) .words')
+    assert pg.locator('#sheet').is_visible() and want in pg.inner_text('#sheet')
+    snap('place-more')
+    pg.keyboard.press('Escape')
+    ev("$id('river-on').click()")
+    pg.wait_for_function("$id('featured').hidden")
+    ev("go('near')")
+    assert ev("$id('places').hidden")
+    ev("$id('river-on').click();go(null)")
+    print('river places',flush=True)
     click('#map canvas',position={'x':65,'y':52})
     click('#riseShow')
     pg.wait_for_function("atlasPane.rise?.cm===6")
@@ -205,7 +236,7 @@ with sync_playwright() as p:
     ctx.route("**/*",route)
     page.goto(url)
     page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,reject)=>setTimeout(()=>reject('registration timeout'),9500))])")
-    count=page.evaluate("async()=> (await (await caches.open('thames-tide-18')).keys()).filter(k=>k.url.includes('/rise/')).length")
+    count=page.evaluate("async()=> (await (await caches.open('thames-tide-19')).keys()).filter(k=>k.url.includes('/rise/')).length")
     assert count==4,count
     ctx.set_offline(True)
     page.reload()

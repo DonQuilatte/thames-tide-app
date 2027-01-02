@@ -10,7 +10,7 @@ var VIEW={phase:0,yaw:0};
 const BRIDGES=[["Hammersmith Bridge","Hammersmith"],["Kew Bridge","Kew"],["Chelsea Bridge","Chelsea"],["London Bridge","London Bridge"],
   ["Albert Bridge","Albert Bridge"],["North Woolwich","North Woolwich"],["Erith","Erith"],["Tilbury","Tilbury"],["Gravesend","Gravesend"],["Coryton","Coryton"],["Southend-on-Sea","Southend-on-Sea"],["Sheerness","Sheerness"]];
 const states=disk.get("states",{});
-let bridge=disk.get("bridge","Hammersmith Bridge"),crime=disk.get("crime",false),wild=disk.get("wild",false),screen=null,scale=1,loading=0,fix=disk.get("fix",null),problem="";
+let bridge=disk.get("bridge","Hammersmith Bridge"),crime=disk.get("crime",false),wild=disk.get("wild",false),riverOn=disk.get("river",true),screen=null,scale=1,loading=0,fix=disk.get("fix",null),problem="";
 if(!BRIDGES.some(b=>b[0]===bridge))bridge=BRIDGES[0][0];
 const fresh=f=>f&&Date.now()-(TIDE_EPOCH+f.at*HOUR)<5*24*HOUR?f:null;
 const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent),phoneApple=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,android=/Android/.test(navigator.userAgent);
@@ -48,7 +48,7 @@ function draw(){
   VIEW=viewFor(ms,{part:"frame",viewport:b=>{map=b}});
   const root=widget.render(ctx),drawing=canvasOf(root),h=VIEW.height??ctx.height;
   const model=playback?.model??phone.factsOf(ctx);
-  model.chip=!screen;
+  model.chip=!screen;model.river=riverOn;
   window.bridgeDisplay={model,detail:screen};syncScene();
   const el=$id("view"),k=scale*Math.min(3,Math.max(1,devicePixelRatio||1)),c=tapCanvas(el,w,h,k);
   c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,w,h);drawing.args[1](c,w,h);VIEW={};
@@ -63,7 +63,7 @@ function draw(){
   if(toldScreen!==screen+bridge){toldScreen=screen+bridge;pagePane.reset()}
   $id("chartClip").hidden=!!playback&&!map;
   if(map)pagePane.show(model,map,scale,ms);else{pagePane.model=pagePane.box=null;pagePane.key="";pagePane.crews=null}
-  putTaps(root,ctx,map);
+  putTaps(root,ctx,map);showFeature(map);
   if(atlas.open)drawAtlas();
 }
 // The buttons and links are where the drawing has them. In the app a list opens a sheet, and so it does here.

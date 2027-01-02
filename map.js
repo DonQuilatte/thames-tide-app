@@ -23,7 +23,7 @@ function drawGround(c,names,k,model,box,port,z,at,full,ms){
   // Names and markers are on a layer of their own, above the boats.
   hits.push({x:u+dx+tx,y:v+dy+ty,dx,dy,u:(u-area.x)/area.w,v:(v-area.y)/area.h,width,height,detail,name,draw,pen:Object.fromEntries(['font','textAlign','textBaseline','lineJoin','lineCap'].map(k=>[k,c[k]]))})
  }
- VIEW=viewFor(ms,{full,scenario:model.scenario,part:'ground',camera:{z,x:0,y:0},
+ VIEW=viewFor(ms,{full,scenario:model.scenario,river:model.river,part:'ground',camera:{z,x:0,y:0},
   crews:(axis,deck,relief)=>{crews={axis:axis.map(([x,y])=>[x+tx,y+ty]),deck:deck.map(([x,y])=>[x+tx,y+ty]),half:6*relief,zoom:z,width:box.w*z}},
   heat:(P,[a,b,n])=>{const [x,y]=P([a,b]),[i,j]=P([a+phone.reach,b]),[m,l]=P([a,b+phone.reach]);heat.push({at:[a,b],n,x:x+tx,y:y+ty,rx:Math.hypot(i-x,m-x),ry:Math.hypot(j-y,l-y)})},
   // The same choice of place as in the app: on the river, away from the bridge, the chip and the key.
@@ -39,7 +39,7 @@ function drawGround(c,names,k,model,box,port,z,at,full,ms){
    mark(x,y,0,0,width+4,26,q=>phone.flag(q,event.label,width),event.detail)
    used.push([x-width/2,y-12,x+width/2,y+12])
   },
-  item:(u,v,dx,dy,w,h,draw,what)=>mark(u,v,dx,dy,w*2,h*2,draw,what.label?null:what.wild?phone.animalAt(what.report):phone.crimeAt(what.report,month),what.label)})
+  item:(u,v,dx,dy,w,h,draw,what)=>mark(u,v,dx,dy,w*2,h*2,draw,what.river?phone.riverAt(what.river):what.label?null:what.wild?phone.animalAt(what.report):phone.crimeAt(what.report,month),what.label)})
  phone.kit.dress(true,VIEW.light)
  // The app's code draws names and markers where the pen is, so the pen moves to the layer above for them.
  const swap=layered(c)
@@ -107,13 +107,13 @@ class RiverPane{
   if(!this.model)return
   this.hold()
   const {model:m,box,port,z,at,k,ms,full}=this,light=lightNow(ms),px=k*Math.min(3,devicePixelRatio||1)
-  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,!!m.scenario,box,port,z,at,px,light,pinnedEvent(ms)?.label])
+  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,!!m.scenario,!!m.river,box,port,z,at,px,light,pinnedEvent(ms)?.label])
   if(key!==this.key){
    this.key=key
    const c=tapCanvas(this.ground,port.w,port.h,px),n=tapCanvas(this.names,port.w,port.h,px),r=drawGround(c,n,px,m,box,port,z,at,full?box.w:0,ms)
    this.crews=r.crews;this.light=light;this.hits=r.hits.filter(h=>h.detail&&h.x>-9&&h.x<port.w+9&&h.y>-9&&h.y<port.h+9)
-   const words=JSON.stringify(this.hits.map(h=>h.detail.title))
-   if(words!==this.words){this.words=words;this.list.replaceChildren(...this.hits.map((h,i)=>{const b=make('button',h.detail.title);b.onclick=()=>openSheet(this.hits[i].detail);return b}))}
+   const signs=this.hits.filter(h=>h.name!==h.detail.title),words=JSON.stringify(signs.map(h=>[h.detail.title,h.detail.rows]))
+   if(words!==this.words){this.words=words;this.list.replaceChildren(...signs.map(h=>{const b=make('button',h.detail.title);b.onclick=()=>openSheet(h.detail);return b}))}
    if(!full){
     // Names and markers end before the key at the bottom, and the edges are soft.
     n.setTransform(px,0,0,px,0,0);n.globalCompositeOperation='destination-in';const f=n.createLinearGradient(0,0,0,port.h);[[0,0],[12/port.h,1],[1-28/port.h,1],[1-18/port.h,0]].forEach(([a,v])=>f.addColorStop(a,'rgba(0,0,0,'+v+')'));n.fillStyle=f;n.fillRect(0,0,port.w,port.h);n.globalCompositeOperation='source-over'
@@ -265,10 +265,10 @@ function drawAtlas(){
  if(!atlas.open||document.hidden)return
  const m=mapModel(),ms=shownTime()
  updateRise(m.geo)
- atlasPane.show(years!==null?{...m,scenario:true}:m,null,1,ms)
+ atlasPane.show(years!==null?{...m,scenario:true,river:false}:m,null,1,ms)
  $id('riverName').textContent=bridge
  $id('riverTime').textContent=[playback?'Replay':'Now',clock.format(ms),m.height==='–'?'':m.height+' predicted'].filter(Boolean).join(' · ')
- $id('riverKey').innerHTML=(m.layers&1?'<span class="crimeInk"><svg viewBox="0 0 20 20"><path d="M10 1L19 10L10 19L1 10Z"/></svg>Crime</span>':'')+(m.layers&2?'<span class="wildInk"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/></svg>Wildlife</span>':'')
+ $id('riverKey').innerHTML=(riverOn&&m.geo&&years===null?'<span class="placeInk"><svg viewBox="0 0 20 20"><path d="M9 1V13H2ZM11 5L17 13H11ZM1 15H19L16 19H4Z"/></svg>River places</span>':'')+(m.layers&1?'<span class="crimeInk"><svg viewBox="0 0 20 20"><path d="M10 1L19 10L10 19L1 10Z"/></svg>Crime</span>':'')+(m.layers&2?'<span class="wildInk"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/></svg>Wildlife</span>':'')
  const f=floodNow();$id('riverFlood').hidden=!f.level;$id('riverFlood').textContent=f.level?(years!==null?'Now · ':'')+f.title:'';$id('riverFlood').className='riverFlood '+f.level
  $id('mapPlay').hidden=!playback||years!==null
  if(playback){const on=playback.running;if($id('mapPlay').dataset.on!==String(on)){$id('mapPlay').dataset.on=on;$id('mapPlay').innerHTML=svgIcon(on?PAUSE:PLAY);$id('mapPlay').setAttribute('aria-label',on?'Pause':'Play')}}
@@ -288,6 +288,7 @@ function openSheet(d){
  $id('sheetTitle').textContent=crime?'Crime':d.title
  if(crime)parts.push(make('h3',d.title,'big'))
  if(crime&&d.rows.length)parts.push(crimeMap(d))
+ if(d.fact){const g=make('div','','group');g.append(make('p',d.fact));parts.push(g)}
  if(d.subtitle)parts.push(make('h3',d.subtitle))
  if(d.rows.length){const list=make('dl','','group');for(const [k,v] of d.rows){const row=make('div');row.append(make('dt',k),make('dd',String(v).replace(/([▲▼]) /g,'$1\u00a0')));list.append(row)}parts.push(list)}
  if(d.note)parts.push(make('p',d.note,'foot'))
@@ -306,7 +307,7 @@ function crimeMap(d){
 }
 // Soft shading with no edge, because the police do not publish the areas. One place, or the whole map, darker where more was recorded.
 function drawCrimeMap(c,d){
- const m={...mapModel(),chip:false},box={x:0,y:46,w:342,h:250},z=d.at?2.5:1,port={w:342,h:d.at?200:250},px=(c.parentNode.clientWidth||342)/342*Math.min(3,devicePixelRatio||1),ms=shownTime()
+ const m={...mapModel(),chip:false,river:false},box={x:0,y:46,w:342,h:250},z=d.at?2.5:1,port={w:342,h:d.at?200:250},px=(c.parentNode.clientWidth||342)/342*Math.min(3,devicePixelRatio||1),ms=shownTime()
  const g=tapCanvas(document.createElement('canvas'),port.w,port.h,px),n=tapCanvas(document.createElement('canvas'),port.w,port.h,px),out=tapCanvas(c,port.w,port.h,px),same=h=>d.at&&h.at?.[0]===d.at[0]&&h.at?.[1]===d.at[1]
  let at=[.5,.5],r=drawGround(g,n,px,m,box,port,z,at,0,ms)
  const chosen=r.heat.find(same)

@@ -83,12 +83,20 @@ option{background:#151514;color:#fff}
 #birdLine{margin:0;font-size:.8125rem;line-height:1.1875rem}#birdLine :is(a,span){display:block}#birdLine a{color:var(--ink);padding:4px 0}#juneNote{margin:0;color:var(--soft);font-size:.8125rem}
 .soft{color:var(--soft)}
 /* River events and the next seven days */
-#events,#week{padding:14px 18px 0}:is(#events,#week) h2{margin:10px 0 0;font-size:1.25rem;line-height:1.5rem;font-weight:700}
-#events h3{margin:18px 0 4px;font-size:.9375rem;font-weight:600;color:var(--soft)}:is(#events,#week)>p{margin:16px 0 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
+#places,#events,#week{padding:14px 18px 0}:is(#places,#events,#week) h2{margin:10px 0 0;font-size:1.25rem;line-height:1.5rem;font-weight:700}
+#events h3{margin:18px 0 4px;font-size:.9375rem;font-weight:600;color:var(--soft)}:is(#places,#events,#week)>p{margin:16px 0 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
 .event{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.event:has(+:not(.event)){border-bottom:0}
 .event :is(b,.when,small){display:block}.event b{font-size:1.0625rem;line-height:1.375rem;font-weight:600}.event .when{color:#ff9ecf;font-size:.9375rem;line-height:1.3125rem}.event small{color:var(--soft);font-size:.8125rem}
 .event:after,.chev:after,.donkey:after{content:'';width:8px;height:8px;margin:0 3px;flex:none;border:solid #8d8b86;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
-#events .all{min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:22px;background:#3a2a17;color:var(--amber)}
+:is(#places,#events) .all{min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:22px;background:#3a2a17;color:var(--amber)}
+#places .event{justify-content:flex-start}#places .about{flex:1}#places .when{color:#ffca76}#places canvas{flex:none}
+/* One river place at a time on the first map. Only its words and its sign take a tap. */
+#featured{position:absolute;transform-origin:0 0;pointer-events:none}.zoomed #featured{display:none}
+#featured button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;text-align:left;pointer-events:none;animation:placeIn .6s}#featured .gone{opacity:0;transition:opacity .6s}@keyframes placeIn{from{opacity:0}}
+#featured svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffca76;stroke-width:1.5}#featured path:first-child{stroke:#080808d9;stroke-width:3.5}
+#featured canvas{position:absolute;pointer-events:auto;cursor:pointer}#featured .words{position:absolute;box-sizing:border-box;width:max-content;max-width:218px;height:40px;padding:3px 9px 3px 10px;border-radius:12px;background:#080808e6;border:1px solid #ffca7673;pointer-events:auto;cursor:pointer}
+#featured :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#featured b{font-size:13px;line-height:17px;font-weight:600}#featured small{font-size:11px;line-height:14px;color:#ffca76}
+@media(prefers-reduced-motion:reduce){#featured button{animation:none}}
 #week h3{margin:20px 0 2px;font-size:1.0625rem;line-height:1.375rem;font-weight:600}#week h3+p{margin:0}#week ul{list-style:none;margin:0;padding:6px 0 14px;border-bottom:1px solid var(--line)}
 #week li{display:grid;grid-template-columns:3.2rem 1fr auto;gap:2px 8px;padding:5px 0;font-size:1.0625rem;line-height:1.375rem;font-variant-numeric:tabular-nums}#week li b{grid-column:1/-1;font-size:.8125rem;font-weight:600}#week .best{font-weight:700}#week .dark{color:var(--soft)}#week svg{width:13px;height:13px;fill:currentColor;vertical-align:-1px}
 /* Sheets: Settings, credits and the details of a marker, a list or an event */
@@ -109,7 +117,7 @@ dl.group>div{display:flex;justify-content:space-between;gap:16px}dl dt{flex:none
 .pick select{appearance:none;-webkit-appearance:none;margin-left:auto;height:44px;margin-block:-8px;border:0;background:none;color:var(--soft);text-align:right;text-align-last:right}
 .sw span{flex:1}.sw small{display:block;color:var(--soft);font-size:.8125rem;line-height:1.1rem}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
 .sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:62px;height:28px;margin:0;border-radius:14px;background:#4a4947;transition:background .2s}.sw input:after{content:'';position:absolute;left:2px;top:2px;width:37px;height:24px;border-radius:12px;background:#fff;transition:left .2s}.sw input:checked:after{left:23px}
-#crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#events-on:checked{background:#e0669f}
+#crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#river-on:checked{background:#b98a3c}#events-on:checked{background:#e0669f}
 .crimeMap>div{position:relative;padding:0;min-height:0}.crimeMap canvas{width:100%;height:auto}.crimeMap small{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:12px;background:#080808cc;font-size:11px;line-height:1.1rem}.crimeMap p{font-size:.8125rem;line-height:1.1875rem;color:var(--soft);min-height:0}
 #sheetBody>.group:first-child{margin-top:6px}#sheetBody .crimeMap{margin:14px 0}
 #install>*{padding:0}#install summary{padding:11px 16px;min-height:48px;justify-content:space-between;list-style:none;cursor:pointer}#install summary::-webkit-details-marker{display:none}
@@ -121,7 +129,7 @@ dl.group>div{display:flex;justify-content:space-between;gap:16px}dl dt{flex:none
 #atlas:focus{outline:0}#atlas{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;background:var(--ground);overflow:hidden}#bigMap{position:absolute;inset:0;touch-action:none;cursor:grab}
 .mapHead,.orb,.osm{position:absolute;background:#080808e6;color:var(--ink)}
 .mapHead{top:calc(14px + env(safe-area-inset-top));left:14px;max-width:calc(100% - 88px);padding:10px 16px;border-radius:20px;display:grid;gap:2px;font-size:.8125rem;line-height:1.1875rem;pointer-events:none}.mapHead strong{font-size:1.0625rem;line-height:1.375rem;font-weight:600}
-#riverKey{display:flex;gap:14px}#riverKey span{display:flex;align-items:center;gap:8px}#riverKey svg{width:13px;height:13px;fill:currentColor}#riverKey:empty{display:none}.crimeInk{color:#c9acff}.wildInk{color:#c8ff3e}
+#riverKey{display:flex;gap:14px}#riverKey span{display:flex;align-items:center;gap:8px}#riverKey svg{width:13px;height:13px;fill:currentColor}#riverKey:empty{display:none}.placeInk{color:#ffca76}.crimeInk{color:#c9acff}.wildInk{color:#c8ff3e}
 .riverFlood{justify-self:start;font-weight:650;color:#ffc247}.riverFlood:is(.warning,.severe){background:#c21c12;color:#fff;border-radius:6px;padding:1px 7px}
 .orb{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #ffffff4d;border-radius:50%}.orb .ic{width:20px;height:20px;stroke-width:1.9}.orb:disabled .ic{opacity:.45}
 #mapClose{top:calc(14px + env(safe-area-inset-top));right:14px}.mapTools{position:absolute;left:14px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:9px}.mapTools .orb{position:static}

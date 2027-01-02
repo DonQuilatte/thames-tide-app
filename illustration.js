@@ -5,7 +5,7 @@ function syncScene(){
  sceneData=model
  document.body.classList.toggle('detail',!!detail)
  if(previousView!==detail){window.scrollTo(0,0);previousView=detail}
- showFlood();showEvents();showWeek()
+ showFlood();showPlaces();showEvents();showWeek()
  scale=$id('chartClip').clientWidth/342
  if(!detail&&!playback)illustrate(performance.now())
 }
