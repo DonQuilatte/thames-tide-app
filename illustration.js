@@ -28,6 +28,17 @@ function write(words){
  }
  return wordsEnd
 }
+// The height of the tallest words about a guest or the river. On a narrow phone long words wrap, and never get smaller.
+// It is for all of them, so that the picture keeps its height when they come and go.
+let toldFor='',toldTall=0
+function toldHeight(root,wide){
+ if(toldFor===root+'|'+wide)return toldTall
+ const probe=$id('guest').cloneNode(true)
+ probe.hidden=false;probe.className='fact';probe.style.visibility='hidden';$id('bridgeHero').append(probe)
+ toldTall=Math.max(...[...RIVER_FACTS,['A whale! In the Thames!','Spotted about 58 km from here a couple of weeks ago']].map(([title,line])=>{probe.firstChild.textContent=title;probe.lastChild.textContent=line;return probe.offsetHeight}))+3*root
+ probe.remove();toldFor=root+'|'+wide
+ return toldTall
+}
 function illustrate(ms){
  const m=playback?.model||sceneData
  if(!m||screen)return
@@ -38,9 +49,10 @@ function illustrate(ms){
  const weather=[weatherWord(air?.code),m.air?.split(',')[0],m.wind].filter(Boolean).join(' · ')
  if(!playback||playback.running&&!playback.hold)flow+=Math.min(.1,(ms-lastFrame)/1000)*(trend==='Falling'?-23:23)
  const caption=playback?.isJune&&visit>=2.36&&visit<(species?8.02:8.22)
- const root=parseFloat(getComputedStyle(document.documentElement).fontSize)/16,wide=$id('bridgeHero').clientWidth||400
+ const root=parseFloat(getComputedStyle(document.documentElement).fontSize)/16,wide=$id('bridgeHero').clientWidth||400,told=playback?46*root:toldHeight(root,wide)
  // Under the river, below its ripples, is the room for the words about a guest. When the tide is low there is little black left there, so the drawing is taller then.
- const room=playback?0:Math.max(0,Math.round(H+34+46*root*400/wide-358))
+ const room=playback?0:Math.max(0,Math.round(H+34+told*400/wide-358))
+ $id('bridgeHero').style.setProperty('--told',told+'px')
  const bottom=write([m.place??bridge,dated(now),playback?.isJune?'Summer day':'Predicted tide',weather,m.height,trend,'Local tide height',flowText+(m.current?' (est.)':'')])
  // Large text goes above the drawing, on the ground colour.
  // On a narrow phone the words need more of the sky, so there is more sky above the drawing.
@@ -50,14 +62,14 @@ function illustrate(ms){
  $id('panorama').innerHTML='<rect width="400" height="'+(358+room)+'" fill="#080808"/>'+(extra?'<rect y="'+-extra+'" width="400" height="'+(extra+1)+'" fill="rgb('+skyAt(edge,r,air?.code,0)[0].map(Math.round)+')"/>':'')+(W?W.soft:'')+'<g transform="scale(1 .9)">'+sky+'</g>'+weatherSky(air,z,H,t)+landmarks(z,H,air)+(W?'<g mask="url(#soft)">'+weatherAir(air,z,H,t)+'</g>'+W.drawn:weatherAir(air,z,H,t))
  // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
  $id('visitors').innerHTML=passing(ms,H,air)
- const told=caption?[kinds[species],'Spotted nearby '+ago(species?'2026-08-17':'2026-12-27')]:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
- sign.style.opacity=!told?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):factHeld()?1:clamp(Math.min(riverFact.time,9-riverFact.time)*2)
- const fact=!!told&&!caption&&!guest,tap=$id('factOpen')
+ const said=caption?[kinds[species],'Spotted nearby '+ago(species?'2026-08-17':'2026-12-27')]:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
+ sign.style.opacity=!said?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):factHeld()?1:clamp(Math.min(riverFact.time,9-riverFact.time)*2)
+ const fact=!!said&&!caption&&!guest,tap=$id('factOpen')
  sign.classList.toggle('fact',fact)
  if(tap.hidden===fact)tap.hidden=!fact
- if(fact)tap.setAttribute('aria-label','About this: '+told.join('. '))
+ if(fact)tap.setAttribute('aria-label','About this: '+said.join('. '))
  // The last words stay while they fade, and then go, so that a screen reader finds none.
- if(told){sign.hidden=false;if(sign.firstChild.textContent!==told[0]||sign.lastChild.textContent!==told[1]){sign.firstChild.textContent=told[0];sign.lastChild.textContent=told[1]}}else sign.hidden=true
+ if(said){sign.hidden=false;if(sign.firstChild.textContent!==said[0]||sign.lastChild.textContent!==said[1]){sign.firstChild.textContent=said[0];sign.lastChild.textContent=said[1]}}else sign.hidden=true
  const [frame,rest]=river(t,r).split('<g id="donHere"></g>'),outer='<g transform="translate(-70 0) scale(.9)">'
  $id('donFrame').setAttribute('transform','translate(-70 0) scale(.9) '+frame.match(/transform="([^"]+)"/)[1])
  $id('foreground').innerHTML=outer+frame+rest+'</g>'+(guest?inFront(guest.kind,still.matches?poseOf(guest.kind):guestAge,H):'')

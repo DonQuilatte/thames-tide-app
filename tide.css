@@ -61,11 +61,11 @@ option{background:#151514;color:#fff}
 #words .height{grid-area:height;font:2.6875rem/2.875rem Georgia,serif;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}#words .trend{grid-area:trend;font:1.1875rem/1.5rem Georgia,serif;text-align:right;padding-top:3px}
 #words .reading span:nth-child(3){grid-area:under;margin-top:1px}#words .end{grid-area:flow;text-align:right;padding-top:3px}
 .apart #words{position:static;padding-bottom:14px}.apart #words .reading{display:block}.apart #words .reading span{margin-top:4px}.apart #words :is(.trend,.end),.apart #words .pair span:last-child{text-align:left;margin-left:0}
-#guest{position:absolute;inset:auto 0 6px;margin:0;text-align:center;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}
+#guest{position:absolute;inset:auto 0 6px;margin:0;text-align:center;text-wrap:balance;font-size:.8125rem;line-height:1.1875rem;opacity:0;pointer-events:none}#guest b{display:block;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}
 /* A fact about the river opens a bubble with its source. */
 #guest.fact b:after{content:"i";content:"i"/"";display:inline-block;box-sizing:border-box;width:1rem;height:1rem;margin-left:.4rem;border:1.5px solid;border-radius:50%;font:700 .6875rem/.8125rem system-ui,sans-serif;vertical-align:.15em}
-#factOpen{position:absolute;inset:auto 0 0;height:3.4rem;border:0;padding:0;background:none;border-radius:0 0 24px 24px}
-#factBubble{position:absolute;inset:auto 12px 3.5rem;box-sizing:border-box;max-width:22rem;max-height:calc(100% - 4.2rem);margin:0 auto;overflow:auto;padding:14px 16px 4px;border:1px solid #4a4945;border-radius:18px;background:#191917;color:var(--ink);font-size:.9375rem;line-height:1.35;text-align:left;outline:0;box-shadow:0 8px 30px #0009}
+#factOpen{position:absolute;inset:auto 0 0;height:calc(var(--told,2.875rem) + .525rem);border:0;padding:0;background:none;border-radius:0 0 24px 24px}
+#factBubble{position:absolute;inset:auto 12px calc(var(--told,2.875rem) + .625rem);box-sizing:border-box;max-width:22rem;max-height:calc(100% - var(--told,2.875rem) - 1.325rem);margin:0 auto;overflow:auto;padding:14px 16px 4px;border:1px solid #4a4945;border-radius:18px;background:#191917;color:var(--ink);font-size:.9375rem;line-height:1.35;text-align:left;outline:0;box-shadow:0 8px 30px #0009}
 #factBubble[hidden]{display:none}#factBubble strong{display:block;padding-right:34px;font:1.1875rem/1.5rem Georgia,serif;color:var(--amber)}#factBubble p{margin:6px 0 0}
 #factSource{display:flex;align-items:center;min-height:44px;color:var(--amber)}
 #factClose{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink)}
@@ -170,5 +170,5 @@ optgroup{background:#151514;color:var(--soft);font-style:normal}
 #risePanel.folded #riseFold .ic{transform:rotate(180deg)}
 #risePanel.folded #riseTitle{font-size:.9375rem}
 #risePanel.folded .riseFoot{display:none}
-/* On the smallest phones the longest lines about the river need smaller letters to stay on one line, as in the iPhone app. */
-@container (max-width:300px){#guest span{font-size:.65rem}#guest.fact b{font-size:1.0625rem}}
+/* On the smallest phones the longest names of facts need slightly smaller letters to stay on one line. The line below them wraps. */
+@container (max-width:300px){#guest.fact b{font-size:1.0625rem}}
