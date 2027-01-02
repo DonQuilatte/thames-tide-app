@@ -82,13 +82,18 @@ option{background:#151514;color:#fff}
 #turns button:is(:hover,[aria-pressed=true]){color:var(--amber)}
 #birdLine{margin:0;font-size:.8125rem;line-height:1.1875rem}#birdLine :is(a,span){display:block}#birdLine a{color:var(--ink);padding:4px 0}#juneNote{margin:0;color:var(--soft);font-size:.8125rem}
 .soft{color:var(--soft)}
-/* River events and the next seven days */
-#places,#events,#week{padding:14px 18px 0}:is(#places,#events,#week) h2{margin:10px 0 0;font-size:1.25rem;line-height:1.5rem;font-weight:700}
-#events h3{margin:18px 0 4px;font-size:.9375rem;font-weight:600;color:var(--soft)}:is(#places,#events,#week)>p{margin:16px 0 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
+/* River places, official panels and the next seven days */
+#places,#panels,#week{padding:14px 18px 0}:is(#places,#panels,#week) h2{margin:10px 0 0;font-size:1.25rem;line-height:1.5rem;font-weight:700}
+:is(#places,#panels,#week)>p{margin:16px 0 0;color:var(--soft);font-size:.8125rem;line-height:1.1875rem}
 .event{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.event:has(+:not(.event)){border-bottom:0}
 .event :is(b,.when,small){display:block}.event b{font-size:1.0625rem;line-height:1.375rem;font-weight:600}.event .when{color:#ff9ecf;font-size:.9375rem;line-height:1.3125rem}.event small{color:var(--soft);font-size:.8125rem}
 .event:after,.chev:after,.donkey:after{content:'';width:8px;height:8px;margin:0 3px;flex:none;border:solid #8d8b86;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
-:is(#places,#events) .all{min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:22px;background:#3a2a17;color:var(--amber)}
+:is(#places,#panels) .all{min-height:44px;margin-top:14px;padding:0 18px;border:0;border-radius:22px;background:#3a2a17;color:var(--amber)}
+#panels h2:not(:first-child){margin-top:26px}#panels>p{margin:6px 0 0}#panels>a{display:flex;align-items:center;min-height:44px;color:var(--amber);font-size:.9375rem}#panels .all{display:block;margin-top:10px}#panels div>p{margin:8px 0 0;font-size:.8125rem;line-height:1.1875rem}
+/* The frames are the official pages, which are made for a white ground. Multiply turns that white into our cream and leaves their colours. */
+.shown{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:10px}.shown>p{flex:1;min-width:120px}.frame{flex:none;border-radius:12px;overflow:hidden;isolation:isolate;background:var(--ink);color-scheme:light}.frame iframe{display:block;border:0;transform-origin:0 0;mix-blend-mode:multiply}
+/* The flag keeps its colours, which have a meaning. The rating is in words, so its photo and links can go without. */
+.plain iframe{filter:grayscale(1)}
 #places .event{justify-content:flex-start}#places .about{flex:1}#places .when{color:#ffca76}#places canvas{flex:none}
 /* One river place at a time on the first map. Only its words and its sign take a tap. */
 #featured{position:absolute;transform-origin:0 0;pointer-events:none}.zoomed #featured{display:none}
@@ -117,7 +122,7 @@ dl.group>div{display:flex;justify-content:space-between;gap:16px}dl dt{flex:none
 .pick select{appearance:none;-webkit-appearance:none;margin-left:auto;height:44px;margin-block:-8px;border:0;background:none;color:var(--soft);text-align:right;text-align-last:right}
 .sw span{flex:1}.sw small{display:block;color:var(--soft);font-size:.8125rem;line-height:1.1rem}.mark{width:20px;height:20px;flex:none;stroke:#080808;stroke-width:1.5}
 .sw input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:62px;height:28px;margin:0;border-radius:14px;background:#4a4947;transition:background .2s}.sw input:after{content:'';position:absolute;left:2px;top:2px;width:37px;height:24px;border-radius:12px;background:#fff;transition:left .2s}.sw input:checked:after{left:23px}
-#crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#river-on:checked{background:#b98a3c}#events-on:checked{background:#e0669f}
+#crime:checked{background:#a27be8}#wild:checked{background:#7fae1c}#river-on:checked{background:#b98a3c}
 .crimeMap>div{position:relative;padding:0;min-height:0}.crimeMap canvas{width:100%;height:auto}.crimeMap small{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:12px;background:#080808cc;font-size:11px;line-height:1.1rem}.crimeMap p{font-size:.8125rem;line-height:1.1875rem;color:var(--soft);min-height:0}
 .sources{display:flex;flex-wrap:wrap;gap:0 16px;margin:2px 16px 0;font-size:.6875rem;line-height:1.5}.sources a{color:var(--soft);min-height:28px;display:flex;align-items:center}.group>dl{padding:0}.group>dl>div{display:flex;justify-content:space-between;gap:16px}.group>dl>div+div{border-top:1px solid #ffffff1c}.group p.tiny{font-size:.6875rem;line-height:1rem;color:var(--soft)}.group>.sources{min-height:0;padding-top:0;margin:0}.group>.sources:before{display:none}.group:has(+.sources){margin-bottom:0}@media(min-width:760px){.sources,.group p.tiny{font-size:.75rem}}
 #sheetBody>.group:first-child{margin-top:6px}#sheetBody .crimeMap{margin:14px 0}

@@ -1,4 +1,3 @@
-const juneWeather={"t0":29698500,"k":[0,0,2,2,2,1,2,3,3,3,3,3,3,3,3,3,3,51,3,0,0,0,1,2,2,0],"y":[0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"v":[11,9,10,9,8,8,9,13,13,13,12,12,12,10,13,13,12,11,10,7,7,7,7,6,4,2],"dir":[239,242,240,231,224,209,216,235,239,242,236,228,224,223,223,222,229,236,226,233,239,233,233,249,255,270],"g":[26,26,25,24,21,18,24,34,31,32,32,31,32,32,34,36,35,34,30,28,21,19,17,17,13,10],"c":[20,19,18,18,18,18,18,19,20,21,22,23,24,25,26,26,26,26,25,25,25,24,23,22,22,20]}
 let playback=null
 const replayWords=o=>{const f=fmt({day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...o});return {format:t=>{const p=Object.fromEntries(f.formatToParts(t).map(x=>[x.type,x.value]));return [p.weekday,p.day,p.month,p.year].filter(Boolean).join(' ')+' at '+p.hour+':'+p.minute}}}
 const timeLabel=replayWords({weekday:'short'}),juneLabel=replayWords({year:'numeric'})
@@ -48,7 +47,7 @@ addEventListener('resize',()=>{if(playback){drawCurve();showDay()}})
 function showDay(){
  const p=playback,t=p.time
  p.ctx.now=t
- if(p.isJune)p.ctx.state.d.w=juneWeather
+ if(p.isJune)p.ctx.state.d.w=null
  else{const now=states[bridge]?.d??{};for(const k of ['w','s','a','fc','ft','fl','police','animals'])p.ctx.state.d[k]=now[k]}
  const m=p.model=phone.factsOf(p.ctx)
  m.chip=true;m.zoom=1;window.bridgeDisplay={model:m,detail:null}

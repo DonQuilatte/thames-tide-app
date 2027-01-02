@@ -35,11 +35,11 @@ return {mark,desc,when:label(prev)+'   /   '+label(next)}
 }
 let demo=false,visit=-1,elapsed=0
 const clamp=x=>Math.max(0,Math.min(1,x)),blend=(a,b,z)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*clamp(z))).join(',')+')'
-const summer={"1781827200000":[223,1221],"1781913600000":[223,1221]};function sun(ms){
+function sun(ms){
 const D=new Date(ms),zero=Date.UTC(D.getUTCFullYear(),D.getUTCMonth(),D.getUTCDate()),dayN=(zero-Date.UTC(D.getUTCFullYear(),0,0))/86400000
 const g=2*Math.PI/365*(dayN-1),lat=51.501*Math.PI/180,dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g)
 const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),half=720/Math.PI*Math.acos((Math.cos(90.833*Math.PI/180)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))
-const noon=720+.49-eq,ref=zero===Date.UTC(2026,11,29)||zero===Date.UTC(2026,11,30),up=summer[zero]?summer[zero][0]:ref?486:noon-half,down=summer[zero]?summer[zero][1]:ref?959:noon+half,m=(ms-zero)/60000
+const noon=720+.49-eq,up=noon-half,down=noon+half,m=(ms-zero)/60000
 return {up,down,m,zero,day:m>=up&&m<down}}
 function summit(i){return i>0&&i<96&&data[i][1]>data[i-1][1]&&data[i][1]>=data[i+1][1]}
 function eligible(k){return summit(k)&&sun(data[k][0]).day}

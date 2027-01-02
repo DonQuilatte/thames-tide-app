@@ -6,6 +6,6 @@ Open https://donquilatte.github.io/thames-tide-app/ and add it to your Home Scre
 
 **The times are estimates. Do not use them for boating, or to decide whether the foreshore or a towpath is safe.**
 
-Data: Environment Agency gauges and flood notices (Open Government Licence v3.0), Open-Meteo (CC BY 4.0), iNaturalist (CC BY-NC 4.0 unless the observer chose another licence), data.police.uk (Open Government Licence v3.0), sewage overflow monitors of Thames Water, Southern Water and Anglian Water (CC BY 4.0), Environment Agency bathing water ratings (Open Government Licence v3.0), the Port of London Authority's events calendar. Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019]. Map data © OpenStreetMap contributors, ODbL.
+Data: Environment Agency gauges and flood notices (Open Government Licence v3.0), MET Norway weather (CC BY 4.0), iNaturalist (CC BY-NC 4.0 unless the observer chose another licence), data.police.uk (Open Government Licence v3.0), sewage overflow monitors of Thames Water, Southern Water and Anglian Water (CC BY 4.0), Environment Agency bathing water panels (Open Government Licence v3.0), the Port of London Authority's flow flag and a link to its events calendar. Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights [2019]. Map data © OpenStreetMap contributors, ODbL.
 
 Uses Environment Agency flood and river level data from the real-time data API (Beta).

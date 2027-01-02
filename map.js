@@ -6,19 +6,12 @@ function lightNow(ms){const {up,down,m}=sun(ms);return Math.round(clamp((Math.mi
 const shownTime=()=>playback?playback.time:Date.now()
 const ruler=document.createElement('canvas').getContext('2d')
 const viewFor=(ms,more)=>({sheets:true,light:lightNow(ms),grow:scale,measure:(s,font)=>{ruler.font=font;return ruler.measureText(s).width},offence:phone.offence,...more})
-// The next confirmed event that passes the bridge, in the coming 60 days.
-function pinnedEvent(ms){
- if(!eventsOn)return null
- const from=londonDay(ms),last=londonDay(ms+60*864e5),place=BRIDGES.findIndex(b=>b[0]===bridge)
- const e=EVENTS.find(e=>e.sure&&e.day>=from&&e.day<=last&&e.at.includes(place))
- return e?{label:nearDay(e.day)??longDay(e.day,{day:'numeric',month:'short'}),detail:eventDetail(e)}:null
-}
 const tapCanvas=(c,w,h,k)=>{const W=Math.round(w*k),H=Math.round(h*k);if(c.width!==W||c.height!==H){c.width=W;c.height=H}return c.getContext('2d')}
 
 // Draws one map at a zoom, with the share `at` of it in the middle of a port. Returns the places of its markers there.
 function drawGround(c,names,k,model,box,port,z,at,full,ms){
  const area={x:box.x+box.w/2-box.w*z/2,y:box.y+box.h/2-box.h*z/2,w:box.w*z,h:box.h*z},tx=port.w/2-area.x-at[0]*area.w,ty=port.h/2-area.y-at[1]*area.h
- const hits=[],heat=[],event=model.scenario?null:pinnedEvent(ms),month=model.monthFull;let crews=null
+ const hits=[],heat=[],month=model.monthFull;let crews=null
  for(const x of [c,names]){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,x.canvas.width,x.canvas.height);x.setTransform(k,0,0,k,0,0);x.lineCap=x.lineJoin='round';x.translate(tx,ty)}
  const mark=(u,v,dx,dy,width,height,draw,detail,name)=>{
   // Names and markers are on a layer of their own, above the boats.
@@ -27,19 +20,6 @@ function drawGround(c,names,k,model,box,port,z,at,full,ms){
  VIEW=viewFor(ms,{full,scenario:model.scenario,river:model.river,part:'ground',camera:{z,x:0,y:0},
   crews:(axis,deck,relief)=>{crews={axis:axis.map(([x,y])=>[x+tx,y+ty]),deck:deck.map(([x,y])=>[x+tx,y+ty]),half:6*relief,zoom:z,width:box.w*z}},
   heat:(P,[a,b,n])=>{const [x,y]=P([a,b]),[i,j]=P([a+phone.reach,b]),[m,l]=P([a,b+phone.reach]);heat.push({at:[a,b],n,x:x+tx,y:y+ty,rx:Math.hypot(i-x,m-x),ry:Math.hypot(j-y,l-y)})},
-  // The same choice of place as in the app: on the river, away from the bridge, the chip and the key.
-  pin:(P,plan,used)=>{
-   if(!event)return
-   const share=p=>{const [x,y]=P(p);return [(x-area.x)/area.w,(y-area.y)/area.h]},[m,n]=share(plan.bridge[0].map((v,i)=>(v+plan.bridge[1][i])/2))
-   const line=plan.flow.flatMap((p,i)=>i?Array.from({length:8},(_,q)=>plan.flow[i-1].map((v,j)=>v+(p[j]-v)*q/8)):[]).map(share)
-   const far=([x,y])=>Math.hypot((x-m)*area.w,(y-n)*area.h)/z,free=([x,y])=>x>.14&&x<.86&&y>.18&&y<.8&&!(x<.36&&y<.42)
-   const spot=line.filter(free).sort((a,b)=>Math.abs(far(a)-70)-Math.abs(far(b)-70))[0]
-   if(!spot)return
-   c.font='700 12px system-ui'
-   const width=c.measureText(event.label).width+34,x=area.x+spot[0]*area.w,y=area.y+spot[1]*area.h
-   mark(x,y,0,0,width+4,26,q=>phone.flag(q,event.label,width),event.detail)
-   used.push([x-width/2,y-12,x+width/2,y+12])
-  },
   item:(u,v,dx,dy,w,h,draw,what)=>mark(u,v,dx,dy,w*2,h*2,draw,what.river?phone.riverAt(what.river):what.label?null:what.wild?phone.animalAt(what.report):phone.crimeAt(what.report,month),what.label)})
  phone.kit.dress(true,VIEW.light)
  // The app's code draws names and markers where the pen is, so the pen moves to the layer above for them.
@@ -108,7 +88,7 @@ class RiverPane{
   if(!this.model)return
   this.hold()
   const {model:m,box,port,z,at,k,ms,full}=this,light=lightNow(ms),px=k*Math.min(3,devicePixelRatio||1)
-  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,!!m.scenario,!!m.river,box,port,z,at,px,light,pinnedEvent(ms)?.label])
+  const key=JSON.stringify([m.geo,m.height==='–',m.level.toFixed(2),m.current?.bars,m.current?.out,m.layers,m.month,m.spots?.length,m.animals,m.chip,m.calm,!!m.alert,!!m.scenario,!!m.river,box,port,z,at,px,light])
   if(key!==this.key){
    this.key=key
    const c=tapCanvas(this.ground,port.w,port.h,px),n=tapCanvas(this.names,port.w,port.h,px),r=drawGround(c,n,px,m,box,port,z,at,full?box.w:0,ms)
@@ -281,9 +261,9 @@ $id('expand').onclick=()=>openAtlas()
 addEventListener('resize',drawAtlas)
 setInterval(()=>{if(document.hidden)return;if(atlas.open)atlasPane.tick();else if(pagePane.crews)pagePane.tick()},50)
 
-// ---- Details: the same sheet for a marker, a list and an event.
+// ---- Details: the same sheet for a marker and a list.
 const sheet=$id('sheet')
-const WEATHER={kind:'weather',title:'Weather data by Open-Meteo.com',subtitle:'Conditions near this place',note:'A forecast, not a measurement, used under CC BY 4.0. Values are rounded, and some are changed to other units.',rows:[],url:'https://open-meteo.com/',link:'Open-Meteo'}
+const WEATHER={kind:'weather',title:'Weather data from MET Norway',subtitle:'Conditions near this place',note:'A forecast, not a measurement, used under CC BY 4.0. Values are rounded, wind is changed to other units, and the sky is put into our own words. It gives no gusts or chance of rain. Sunrise and sunset are worked out here.',rows:[],url:'https://www.met.no/en',link:'MET Norway'}
 function openSheet(d){
  const crime=d.kind==='crime',box=$id('sheetBody'),parts=[]
  $id('sheetTitle').textContent=crime?'Crime':d.title

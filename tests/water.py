@@ -77,7 +77,7 @@ with sync_playwright() as p:
     f=check('Chelsea Bridge',200,{"features":[monitor(1,began=now-36e5),monitor(0)]})
     assert f['rows'][0]==['Sewage overflows','1 reported',True] and f['notes'][0][0].startswith('Running since ') and f['notes'][0][1],f
     assert sewage(check('Chelsea Bridge',200,{"features":[monitor(0),monitor(-1)]}))=='None reported, 1 offline'
-    for why,status,body in [('all offline',200,{"features":[monitor(-1)]}),('no monitors',200,{"features":[]}),('no reply',0,None),('server error',500,{}),('error page',200,{"error":{"code":400}}),('part of the list',200,{"features":[monitor(0)],"exceededTransferLimit":True})]:
+    for why,status,body in [('all offline',200,{"features":[monitor(-1)]}),('no monitors',200,{"features":[]}),('no reply',0,None),('server error',500,{}),('error page',200,{"error":{"code":400}}),('an entry with nothing in it',200,{"features":[monitor(0),{}]}),('part of the list',200,{"features":[monitor(0)],"exceededTransferLimit":True})]:
         f=check('Chelsea Bridge',status,body)
         assert sewage(f)=='Not available now' and 'can’t tell' in words(f),(why,f)
     assert check('Chelsea Bridge',0,None)['aside'].startswith('Tried ')
@@ -91,9 +91,9 @@ with sync_playwright() as p:
         if check(place,0,None)['rows'][0][0]=='Swimming':banned.append(place)
     assert sorted(banned)==['Albert Bridge','Chelsea Bridge','Erith','London Bridge','North Woolwich'],banned
     f=check('Southend-on-Sea',200,{"features":[monitor(0,51.52,.7167)]})
-    assert [r[:2] for r in f['rows']]==[['Three Shells, 2026','Excellent'],['Jubilee, 2026','Good'],['Sewage overflows','None reported']],f
+    assert [r[:2] for r in f['rows']]==[['Bathing rating','In the panel below'],['Sewage overflows','None reported']],f
     f=check('Sheerness',200,{"features":[monitor(0,51.45,.75,ended=now-864e5)]})
-    assert [r[0] for r in f['rows']]==['Bathing rating, 2026','Sewage overflows','Last one ended'],f
+    assert [r[0] for r in f['rows']]==['Bathing rating','Sewage overflows','Last one ended'],f
     # The seal is a row of its own, and each station has the sign of its railway.
     got=pg.evaluate("""()=>{
       const said=[],was=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){said.push(s);return was.call(this,s,...a)}

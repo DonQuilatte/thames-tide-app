@@ -1,11 +1,11 @@
 // What is behind the donkey: the weather of the hour, the landmarks of each place, and animals that pass now and then.
 // Everything stands on the horizon: y is 0 there and negative above it.
 
-// ---- Weather. The code is the WMO code that Open-Meteo gives for the hour.
+// ---- Weather. The code is the WMO code for the hour.
 const weatherKind=code=>code==null?null:code<=1?(code?'fair':'clear'):code===2?'broken':code===3?'overcast':code<=48?'fog':code<=57?'drizzle':code<=67?'rain':code<=77?'snow':code<=82?'rain':code<=86?'snow':'storm'
 const weatherWord=code=>code==null?'':code===0?'Clear':code===1?'Mostly clear':code===2?'Some cloud':code===3?'Overcast':code<=48?'Fog':code<=57?'Drizzle':[61,66,80].includes(code)?'Light rain':code<=67?'Rain':code<=77?'Snow':code<=82?'Showers':code<=86?'Snow showers':'Thunder'
 function weatherAt(ms){
- const w=playback?(playback.isJune?juneWeather:states[bridge]?.d?.w):states[bridge]?.d?.w
+ const w=playback?.isJune?null:states[bridge]?.d?.w
  if(!w?.k)return null
  const i=Math.round((ms/60000-w.t0)/60)
  if(!(i>=0&&i<w.k.length)||w.k[i]==null)return null

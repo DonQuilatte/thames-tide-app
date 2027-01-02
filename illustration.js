@@ -5,7 +5,7 @@ function syncScene(){
  sceneData=model
  document.body.classList.toggle('detail',!!detail)
  if(previousView!==detail){window.scrollTo(0,0);previousView=detail}
- showFlood();showPlaces();showEvents();showWeek()
+ showFlood();showPlaces();showPanels();showWeek()
  scale=$id('chartClip').clientWidth/342
  if(!detail&&!playback)illustrate(performance.now())
 }
@@ -62,7 +62,7 @@ function illustrate(ms){
  $id('panorama').innerHTML='<rect width="400" height="'+(358+room)+'" fill="#080808"/>'+(extra?'<rect y="'+-extra+'" width="400" height="'+(extra+1)+'" fill="rgb('+skyAt(edge,r,air?.code,0)[0].map(Math.round)+')"/>':'')+(W?W.soft:'')+'<g transform="scale(1 .9)">'+sky+'</g>'+weatherSky(air,z,H,t)+landmarks(z,H,air)+(W?'<g mask="url(#soft)">'+weatherAir(air,z,H,t)+'</g>'+W.drawn:weatherAir(air,z,H,t))
  // The donkey stays in the page between frames. Safari starts its picture again each time it is taken out.
  $id('visitors').innerHTML=passing(ms,H,air)
- const said=caption?[kinds[species],'Spotted nearby '+ago(species?'2026-08-17':'2026-12-27')]:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
+ const said=caption?[kinds[species],'A drawing, not a sighting']:guest?.words&&guestAge>=0?[HELLO[guest.kind],guest.words]:!guest&&!playback?riverFact?.words:null,sign=$id('guest')
  sign.style.opacity=!said?0:caption?clamp((visit-2.36)*4):guest?clamp(Math.min(guestAge,ANIMALS[guest.kind].time-guestAge)*2):factHeld()?1:clamp(Math.min(riverFact.time,9-riverFact.time)*2)
  const fact=!!said&&!caption&&!guest,tap=$id('factOpen')
  sign.classList.toggle('fact',fact)

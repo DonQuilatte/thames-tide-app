@@ -32,7 +32,8 @@ function tidesAt(id,now,from){
 const withTides=(name,d)=>({w:null,s:[],a:null,fc:null,ft:null,fl:null,f:null,n:null,z:null,o:null,b:null,...d,...tidesAt(idOf(name),Date.now(),fresh(fix))});
 // The iPhone app also asks ADMIRALTY and the port. The first needs a key of one's own, and the second does not let a web page read it.
 const netFetch=window.fetch.bind(window);
-window.fetch=(url,o)=>/admiralty|pla\.co\.uk/.test(url)?Promise.resolve(new Response("",{status:404})):netFetch(url,{signal:AbortSignal.timeout?.(15000),...o});
+// The drawing code asks for its forecast as the iPhone app does, and weather.js answers with that of MET Norway.
+window.fetch=(url,o)=>/open-meteo/.test(url)?forecast(url):/admiralty|pla\.co\.uk/.test(url)?Promise.resolve(new Response("",{status:404})):netFetch(url,{signal:AbortSignal.timeout?.(15000),...o});
 const save=()=>disk.set("states",states);
 const canvasOf=n=>{if(!n||typeof n!=="object")return null;if(n.type==="Canvas")return n;for(const a of n.args??[]){const hit=Array.isArray(a)?a.map(canvasOf).find(Boolean):canvasOf(a);if(hit)return hit}return null};
 const elsewhere=url=>!apple&&url.startsWith("https://maps.apple.com")?"https://www.google.com/maps/search/?api=1&query="+phone.PLACES[bridge].mid.join(","):url;
@@ -72,7 +73,7 @@ function putTaps(root,ctx,map){
     const p=n.args.find(a=>a?.offset),{width,height}=n.args.find(a=>a?.type==="Rectangle").args[0];
     return {label:p.label,x:p.offset.x,y:p.offset.y,width,height,url:n.type==="Link"?n.args[0]:null};
   });
-  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet(WEATHER),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Water source":()=>openSheet(lists().water),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
+  const lists=()=>phone.lists(ctx,nodes),ACTS={"Back":()=>go(null),"Weather source":()=>openSheet({...WEATHER,rows:forecastAge()}),"Wildlife source":()=>openSheet(lists().wildlife),"Crime data source":()=>openSheet(lists().crime),"Water source":()=>openSheet(lists().water),"Donkey. Made by DonQ. Credits and sources":()=>openSettings("credits")};
   const names={"Weather source":"Conditions, details","Wildlife source":"Wildlife sightings, details","Crime data source":"Crime reports, details","Water source":"Water, details"};
   const shown=screen||!map?nodes.filter(n=>screen||n.y+n.height>94):[{label:"Nearby",x:8,y:map.y,width:78,height:44,act:()=>go("near")}];
   box.replaceChildren(...shown.map(n=>{
@@ -118,7 +119,6 @@ function aboutPlace(){
   $id("placeFoot").textContent=map?"The tide and the map are for this place.":"The tides, weather and flood notices are for this place. It has no river map yet.";
   $id("layers").disabled=!map;
   $id("layersFoot").textContent=map?"Tap a marker for details. Drag the map to move it, pinch to zoom, or tap it to fill the screen.":"These show only at places with a river map.";
-  $id("eventsFoot").textContent=map?"Listed on Nearby. The map marks the next confirmed one that passes this place, up to 60 days ahead.":"Listed on Nearby.";
 }
 // How this browser keeps a page as an app. None of them makes a widget from a page.
 const agent=navigator.userAgent,macSafari=/Macintosh/.test(agent)&&!phoneApple&&/Version\/(\d+)[^ ]* Safari\//.test(agent)&&!/Chrome|Chromium|Edg|OPR/.test(agent);
